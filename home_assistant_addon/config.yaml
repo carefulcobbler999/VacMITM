@@ -1,0 +1,50 @@
+# The Home Assistant app (add-on). start.py reads these settings, translations/en.yaml has their names and help texts.
+name: VacMITM
+version: "0.1.0"
+slug: vacmitm
+description: Your vacuum, minus the cloud. Beta, not tried with a real vacuum yet.
+url: "https://github.com/carefulcobbler999/VacMITM"
+arch:
+  - amd64
+  - aarch64
+startup: services
+timeout: 30
+hassio_api: true # for this device's address at home and the ports chosen under Network
+webui: "https://[HOST]:[PORT:555]/admin"
+ports:
+  555/tcp: 555
+  8881/tcp: 8881
+map:
+  - ssl
+backup_exclude:
+  - "*.log"
+  - "*.log.*"
+  - "*.jsonl"
+  - "*.jsonl.*"
+  - "*/vacuum_updates/*"
+  - "*/ota_packages/*"
+options:
+  vacuum: Not in the list
+  name_from: DuckDNS
+  name: null
+  token: ""
+  certificate: Best for my vacuum
+  email: ""
+  password: null
+  app_email: vacuum@home.example
+  app_pin: null
+schema:
+  # The same names as in src/roborock_local_server/admin_ui/vacuums.json
+  vacuum: "list(Not in the list|S4|S4 Max|S5 Max|S6|S6 Pure|S6 MaxV|S7, S7+|S7 MaxV, Plus and Ultra|S7 Max Ultra|S7 Pro Ultra|S8, S8+|S8 Pro Ultra|S8 Max Ultra|S8 MaxV Ultra|Q5, Q5+|Q5 Pro, Q5 Pro+|Q5 Max+|Q5 DuoRoller+|Q7, Q7+|Q7 Max, Q7 Max+|Q7 M5, M5+|Q7 L5, L5+|Q7 TF+|Q8 Max, Q8 Max+|Q10 S5, S5+|Q10 X5, X5+|Qrevo|Qrevo S|Qrevo S5V|Qrevo S Pro|Qrevo C|Qrevo L|Qrevo Plus|Qrevo Pro|Qrevo Slim|Qrevo MaxV|Qrevo Master|Qrevo 2 Pro, ProX|Qrevo 3 Pro|Qrevo 5AE|Qrevo Curv|Qrevo CurvX|Qrevo Curv 2 Flow|Qrevo Curv 2 Pro|Qrevo Edge|Qrevo Edge S5A, 5V1|Qrevo EdgeC|Qrevo EdgeT|Qrevo Edge 2, Edge 2 Set|Qrevo Edge 2 Flow|Qrevo Edge 2 Pro|Qrevo Edge 3 Pro|Saros 10|Saros 10R|Saros 10R Complete|Saros 20|Saros 20 Complete|Saros 20 Set|Saros 20 Flow, Flow Complete|Saros 20 Neo|Saros 20 Sonic, Sonic Complete|Saros 20X|Saros Z70|G30U|QR 598|QV 35A|QX Revo|QX Revo Arc|QX Revo Plus|QX Revo Ultra|QX Revo Ultra 2|G10|G20S|G20S Ultra|G30|P20|P20 Ultra Plus)"
+  name_from: "list(DuckDNS|dynv6|Cloudflare|My own certificate)"
+  name: str
+  token: password?
+  certificate: "list(Best for my vacuum|Let's Encrypt|ZeroSSL|Actalis)"
+  email: str?
+  password: password
+  app_email: str
+  app_pin: password
+  actalis_kid: str?
+  actalis_hmac: password?
+  certificate_file: str?
+  key_file: str?

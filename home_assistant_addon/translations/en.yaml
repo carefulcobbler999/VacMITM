@@ -1,0 +1,43 @@
+configuration:
+  vacuum:
+    name: Your vacuum
+    description: Vacuums differ in whose certificate they accept, so this picks the right one.
+  name_from:
+    name: Where the server gets its name
+    description: DuckDNS and dynv6 are free. With Cloudflare you use a domain of your own. The Documentation tab says how to get each one.
+  name:
+    name: Server name
+    description: It has to start with api-, for example api-rr.duckdns.org. Your vacuum and your phone look for the server by this name.
+  token:
+    name: Token
+    description: From your DuckDNS, dynv6 or Cloudflare account. Leave it empty if you use your own certificate.
+  certificate:
+    name: Who makes the certificate
+    description: Leave this as it is, unless pairing keeps failing.
+  email:
+    name: Your email address
+    description: ZeroSSL and Actalis need it for the certificate. Let's Encrypt doesn't.
+  password:
+    name: Dashboard password
+    description: You sign in to the dashboard with it. At least 8 characters.
+  app_email:
+    name: App sign-in name
+    description: For the LocalRock app and for Home Assistant's own Roborock integration. It only has to look like an email address.
+  app_pin:
+    name: App PIN
+    description: The code for the same apps, 6 digits of your choice.
+  actalis_kid:
+    name: Actalis key ID
+    description: The first of the two codes in your Actalis account. Some older vacuums only accept a certificate from there.
+  actalis_hmac:
+    name: Actalis HMAC key
+    description: The second code.
+  certificate_file:
+    name: Certificate file
+    description: Only for your own certificate. The name of the file in the ssl folder, normally fullchain.pem.
+  key_file:
+    name: Private key file
+    description: Only for your own certificate. The name of the file in the ssl folder, normally privkey.pem.
+network:
+  555/tcp: Dashboard, vacuum and apps
+  8881/tcp: Messages between the vacuum and the server
