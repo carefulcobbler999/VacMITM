@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Map &amp; cleaning</title>
+</head>
+<body>
+<!-- The color runs of the drawings that have more than one color, see signs.js. The colors themselves stand in page.css -->
+<svg class="colors" width="0" height="0" aria-hidden="true"><defs>
+  <linearGradient id="blade" gradientUnits="userSpaceOnUse" x1="-3.800" y1="9.400" x2="6.600" y2="3.200"><stop class="b1"/><stop class="b2" offset="1"/></linearGradient>
+  <linearGradient id="water" x2=".4" y2="1"><stop class="w1"/><stop class="w2" offset="1"/></linearGradient>
+  <linearGradient id="house" x2="0" y2="1"><stop class="h1"/><stop class="h2" offset="1"/></linearGradient>
+  <linearGradient id="glow" x2="0" y2="1"><stop class="g1"/><stop class="g2" offset="1"/></linearGradient>
+</defs></svg>
+<div class="page" id="page">
+  <div class="frame" id="frame">
+    <!-- The map, or one of the other screens -->
+    <header class="barhead" id="bar"></header>
+    <main class="main" id="main"></main>
+    <div id="tools"></div>
+    <!-- What the vacuum is doing on top, what a person can do at the bottom. On a PC this is the column on the right, on a phone it lies over the map -->
+    <aside class="side" id="side" aria-label="Your vacuum">
+      <div class="upper" id="upper"><button class="back" id="back" aria-label="Back" hidden></button><div class="words" id="words" aria-live="polite"></div><div class="rounds" id="rounds"></div><div class="pic" id="pic"></div><div class="say-it" id="bubble"></div></div>
+      <div class="lower" id="lower"><section class="jobs" id="jobs"></section><div class="pills" id="pills"></div><section class="panel" id="start"></section></div>
+    </aside>
+    <div class="scrim" id="scrim" data-do="shut" hidden></div>
+    <section class="sheet" id="sheet" role="dialog" hidden></section>
+  </div>
+  <div class="empty" id="empty" hidden></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<script src="/admin/scene.js?3"></script>
+<script type="module" src="./page/main.js"></script>
+</body>
+</html>

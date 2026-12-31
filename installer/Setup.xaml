@@ -1,0 +1,259 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VacMITM setup" Width="600" SizeToContent="Height" MaxHeight="840" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="14" Foreground="#17181A" Background="#F7F7F7">
+  <!-- The icon in the title bar and the taskbar: the vacuum and the wall, as in the browser tab. -->
+  <Window.Icon><DrawingImage><DrawingImage.Drawing><DrawingGroup>
+    <GeometryDrawing Brush="#101113"><GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,64,64" RadiusX="14" RadiusY="14"/></GeometryDrawing.Geometry></GeometryDrawing>
+    <GeometryDrawing><GeometryDrawing.Pen><Pen Brush="White" Thickness="5"/></GeometryDrawing.Pen><GeometryDrawing.Geometry><EllipseGeometry Center="25,32" RadiusX="17" RadiusY="17"/></GeometryDrawing.Geometry></GeometryDrawing>
+    <GeometryDrawing Geometry="M13,25.5 H37"><GeometryDrawing.Pen><Pen Brush="White" Thickness="4.5"/></GeometryDrawing.Pen></GeometryDrawing>
+    <GeometryDrawing Brush="White"><GeometryDrawing.Geometry><EllipseGeometry Center="25,37" RadiusX="5" RadiusY="5"/></GeometryDrawing.Geometry></GeometryDrawing>
+    <GeometryDrawing Geometry="M52,15 V49"><GeometryDrawing.Pen><Pen Brush="White" Thickness="8" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+  </DrawingGroup></DrawingImage.Drawing></DrawingImage></Window.Icon>
+  <Window.Resources>
+    <Style x:Key="Logo" TargetType="Path"><Setter Property="Stroke" Value="White"/><Setter Property="StrokeThickness" Value="5"/><Setter Property="StrokeStartLineCap" Value="Round"/><Setter Property="StrokeEndLineCap" Value="Round"/><Setter Property="StrokeLineJoin" Value="Round"/></Style>
+    <Style TargetType="TextBox"><Setter Property="Padding" Value="8,7"/><Setter Property="BorderBrush" Value="#C9CBD0"/></Style>
+    <Style TargetType="PasswordBox"><Setter Property="Padding" Value="8,7"/><Setter Property="BorderBrush" Value="#C9CBD0"/></Style>
+    <Style x:Key="Label" TargetType="Label"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="0,14,0,4"/></Style>
+    <Style x:Key="Hint" TargetType="TextBlock"><Setter Property="Foreground" Value="#595C63"/><Setter Property="FontSize" Value="13"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,4,0,0"/></Style>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="20,10"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="White"/><Setter Property="Margin" Value="0,0,10,0"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="#C9CBD0" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.88"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#17181A"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.5"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Padding" Value="12,7"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+        <Border x:Name="B" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="B" Property="Background" Value="#ECEDEF"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter Property="FontWeight" Value="SemiBold"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox"><Grid>
+        <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"><ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate></ToggleButton.Template></ToggleButton>
+        <Border x:Name="B" Background="White" BorderBrush="#A5A7AD" BorderThickness="1" CornerRadius="8" IsHitTestVisible="False"><Grid>
+          <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="12,10,40,10" VerticalAlignment="Center"/>
+          <Path Data="M0,0 L5,5 L10,0" Stroke="#17181A" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,1,15,0"/>
+        </Grid></Border>
+        <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" AllowsTransparency="True" Focusable="False" IsOpen="{TemplateBinding IsDropDownOpen}">
+          <Border Background="White" BorderBrush="#A5A7AD" BorderThickness="1" CornerRadius="8" Padding="1,6" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}"><ScrollViewer><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer></Border>
+        </Popup>
+      </Grid>
+      <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#17181A"/></Trigger><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#17181A"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Background="#101113" Padding="28,22"><StackPanel>
+      <!-- The logo and name stay while the heading below changes from step to step. -->
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+        <Viewbox Height="26"><Canvas Width="120" Height="52">
+          <Path Style="{StaticResource Logo}" Data="M4,26 a18,18 0 1 1 36,0 a18,18 0 1 1 -36,0 M9.5,19 h25 M17.5,31 a4.5,4.5 0 1 1 9,0 a4.5,4.5 0 1 1 -9,0"/>
+          <Path Style="{StaticResource Logo}" Opacity="0.45" Data="M89,38 h16 a8,8 0 0 0 1,-16 a12,12 0 0 0 -22,-2 a9,9 0 0 0 5,18 z"/>
+          <Path Style="{StaticResource Logo}" Data="M41,26 h10"/>
+          <Path Style="{StaticResource Logo}" Data="M62,8 v36"/>
+        </Canvas></Viewbox>
+        <TextBlock FontSize="19" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" Margin="10,0,0,0">VacMITM</TextBlock>
+      </StackPanel>
+      <TextBlock x:Name="Heading" Text="Set up your server" FontSize="25" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
+      <TextBlock x:Name="Intro" Foreground="#A5A7AD" TextWrapping="Wrap" Margin="0,6,0,0"/>
+    </StackPanel></Border>
+
+    <ScrollViewer x:Name="Scroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"><StackPanel>
+    <StackPanel x:Name="Pages" Margin="28,8,28,0">
+    <!-- First the vacuum, because not every way works with every one. Vacuums.ps1 has what the list and the advice say. -->
+    <StackPanel x:Name="PageVacuum" Visibility="Collapsed" Margin="0,14,0,0">
+      <Grid>
+        <ComboBox x:Name="Vacuum" MaxDropDownHeight="430" MinHeight="42" AutomationProperties.Name="Which vacuum do you have?"/>
+        <TextBlock x:Name="VacuumEmpty" Text="Choose your vacuum" Foreground="#595C63" VerticalAlignment="Center" Margin="13,0,40,0" IsHitTestVisible="False"/>
+      </Grid>
+      <TextBlock x:Name="VacuumHint" Style="{StaticResource Hint}" Text="Its name is on the box and in the app you use it with. If you don't know it, choose that at the top of the list."/>
+      <StackPanel x:Name="Advice" Visibility="Collapsed" Margin="0,18,0,0">
+        <DockPanel Margin="0,0,0,2">
+          <Border x:Name="AdviceDot" Width="20" Height="20" CornerRadius="10" VerticalAlignment="Center"><Grid><TextBlock x:Name="AdviceSign" Foreground="White" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/><Path x:Name="AdviceCheck" Stroke="White" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M5.8,10.3 L8.7,13.2 L14.2,7.2"/></Grid></Border>
+          <TextBlock x:Name="AdviceTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="10,0,0,0"/>
+        </DockPanel>
+        <StackPanel x:Name="AdviceLines"/>
+        <TextBlock x:Name="AdviceReports" Style="{StaticResource Hint}" Margin="0,10,0,0"><Run x:Name="AdviceCount"/><Hyperlink x:Name="AdviceLink"><Run x:Name="AdviceLinkText"/></Hyperlink></TextBlock>
+        <TextBlock x:Name="SeveralHint" Style="{StaticResource Hint}" Margin="0,10,0,0" Text="More than one vacuum? They share one certificate. Look at each of them here, and go on with the one that has the most limits."/>
+      </StackPanel>
+    </StackPanel>
+    <!-- Then the router, because the vacuum can't find the server without its help, and that shows only after the install. -->
+    <StackPanel x:Name="PageRouter" Visibility="Collapsed" Margin="0,14,0,0">
+      <Grid>
+        <ComboBox x:Name="RouterBox" MaxDropDownHeight="430" MinHeight="42" AutomationProperties.Name="Which router do you have?"/>
+        <TextBlock x:Name="RouterEmpty" Text="Choose your router" Foreground="#595C63" VerticalAlignment="Center" Margin="13,0,40,0" IsHitTestVisible="False"/>
+      </Grid>
+      <TextBlock x:Name="RouterHint" Style="{StaticResource Hint}" Text="The name is usually printed on it. It's the box your Wi-Fi comes from."/>
+      <StackPanel x:Name="RouterAdvice" Visibility="Collapsed" Margin="0,18,0,0">
+        <DockPanel Margin="0,0,0,2">
+          <Border x:Name="RouterDot" Width="20" Height="20" CornerRadius="10" VerticalAlignment="Center"><Grid><TextBlock x:Name="RouterSign" Foreground="White" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/><Path x:Name="RouterCheck" Stroke="White" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M5.8,10.3 L8.7,13.2 L14.2,7.2"/></Grid></Border>
+          <TextBlock x:Name="RouterTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="10,0,0,0"/>
+        </DockPanel>
+        <StackPanel x:Name="RouterLines"/>
+      </StackPanel>
+    </StackPanel>
+    <!-- Then how the server gets its name. After it comes the page for that choice, and then the form with the password. -->
+    <StackPanel x:Name="PageChoice" Visibility="Collapsed">
+      <Border BorderBrush="#DCDDE0" Padding="0,13"><RadioButton x:Name="WayTailscale" GroupName="Way" Tag="Tailscale" VerticalContentAlignment="Top"><StackPanel Margin="8,-3,0,0">
+        <WrapPanel><TextBlock Text="Tailscale" FontSize="15" FontWeight="SemiBold"/><TextBlock x:Name="MarkTailscale" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="8,2,0,0" Visibility="Collapsed"/></WrapPanel><TextBlock Foreground="#595C63" TextWrapping="Wrap" Margin="0,2,0,0" Text="Free. Installs the Tailscale app on this PC. With Tailscale on your phone, you can also reach the server away from home."/>
+      </StackPanel></RadioButton></Border>
+      <Border BorderBrush="#DCDDE0" BorderThickness="0,1,0,0" Padding="0,13"><RadioButton x:Name="WayDuckDNS" GroupName="Way" Tag="DuckDNS" VerticalContentAlignment="Top"><StackPanel Margin="8,-3,0,0">
+        <WrapPanel><TextBlock Text="DuckDNS" FontSize="15" FontWeight="SemiBold"/><TextBlock x:Name="MarkDuckDNS" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="8,2,0,0" Visibility="Collapsed"/></WrapPanel><TextBlock Foreground="#595C63" TextWrapping="Wrap" Margin="0,2,0,0" Text="Free. You need a DuckDNS account, but no extra app on this PC. Works at home."/>
+        <TextBlock x:Name="MoreDuckDNS" TextWrapping="Wrap" Visibility="Collapsed"/>
+      </StackPanel></RadioButton></Border>
+      <Border BorderBrush="#DCDDE0" BorderThickness="0,1,0,0" Padding="0,13"><RadioButton x:Name="WayDynv6" GroupName="Way" Tag="dynv6" VerticalContentAlignment="Top"><StackPanel Margin="8,-3,0,0">
+        <WrapPanel><TextBlock Text="dynv6, for live video" FontSize="15" FontWeight="SemiBold"/><TextBlock x:Name="MarkDynv6" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="8,2,0,0" Visibility="Collapsed"/></WrapPanel><TextBlock Foreground="#595C63" TextWrapping="Wrap" Margin="0,2,0,0" Text="Free. Like DuckDNS, but with a very short name. Live video from the vacuum's camera needs that. Works at home."/>
+      </StackPanel></RadioButton></Border>
+      <Border BorderBrush="#DCDDE0" BorderThickness="0,1,0,0" Padding="0,13"><RadioButton x:Name="WayDomain" GroupName="Way" Tag="Domain" VerticalContentAlignment="Top"><StackPanel Margin="8,-3,0,0">
+        <WrapPanel><TextBlock Text="My own domain" FontSize="15" FontWeight="SemiBold"/><TextBlock x:Name="MarkDomain" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="8,2,0,0" Visibility="Collapsed"/></WrapPanel><TextBlock Foreground="#595C63" TextWrapping="Wrap" Margin="0,2,0,0" Text="For a domain you already have. It has to use Cloudflare's DNS, which is free. A short one can do live video too."/>
+        <TextBlock x:Name="MoreDomain" TextWrapping="Wrap" Visibility="Collapsed"/>
+      </StackPanel></RadioButton></Border>
+      <Border BorderBrush="#DCDDE0" BorderThickness="0,1,0,0" Padding="0,13"><RadioButton x:Name="WayFiles" GroupName="Way" Tag="Files" VerticalContentAlignment="Top"><StackPanel Margin="8,-3,0,0">
+        <WrapPanel><TextBlock Text="My own certificate" FontSize="15" FontWeight="SemiBold"/><TextBlock x:Name="MarkFiles" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="8,2,0,0" Visibility="Collapsed"/></WrapPanel><TextBlock Foreground="#595C63" TextWrapping="Wrap" Margin="0,2,0,0" Text="You already have the certificate files, and you renew them yourself."/>
+      </StackPanel></RadioButton></Border>
+      <TextBlock x:Name="ChoiceHint" Style="{StaticResource Hint}" Text="Not sure? Tailscale takes the fewest steps. Only some older vacuums, such as the S5 Max, S7 and Q5+, refuse the certificate it gives. For those, DuckDNS and your own domain can use another kind."/>
+      <TextBlock Style="{StaticResource Hint}" Text="Live video only works with dynv6 or a short domain of your own. Changing the name later means pairing your vacuum again."/>
+      <TextBlock x:Name="FolderHint" Style="{StaticResource Hint}"/>
+    </StackPanel>
+    <StackPanel x:Name="PageTailscale" Visibility="Collapsed" Margin="0,12,0,0">
+      <DockPanel Margin="0,0,0,8"><TextBlock Width="22" Text="1."/><TextBlock TextWrapping="Wrap"><Bold>Sign in to Tailscale.</Bold> A free account is enough.</TextBlock></DockPanel>
+      <DockPanel Margin="0,0,0,8"><TextBlock Width="22" Text="2."/><TextBlock TextWrapping="Wrap"><Bold>Turn on HTTPS certificates</Bold> on the Tailscale page that opens.</TextBlock></DockPanel>
+      <DockPanel Margin="0,0,0,8"><TextBlock Width="22" Text="3."/><TextBlock TextWrapping="Wrap"><Bold>After setup,</Bold> the guide shows one switch that keeps Tailscale signed in.</TextBlock></DockPanel>
+      <TextBlock Style="{StaticResource Hint}" Text="The certificate renews itself, as long as this PC is on and you're signed in to Windows."/>
+      <TextBlock Style="{StaticResource Hint}" Text="In Tailscale, this PC gets the name api-rr, also if you already use Tailscale under another name."/>
+      <TextBlock Style="{StaticResource Hint}" Text="Better use a private Tailscale account. In one from work or school, someone who manages it may have to do steps 2 and 3."/>
+    </StackPanel>
+    <StackPanel x:Name="PageDuckDNS" Visibility="Collapsed" Margin="0,12,0,0">
+      <StackPanel x:Name="DuckSteps">
+      <DockPanel Margin="0,0,0,8"><TextBlock Width="22" Text="1."/><TextBlock TextWrapping="Wrap">Open <Hyperlink NavigateUri="https://www.duckdns.org">duckdns.org</Hyperlink> and sign in.</TextBlock></DockPanel>
+      <DockPanel Margin="0,0,0,8"><TextBlock Width="22" Text="2."/><TextBlock TextWrapping="Wrap">Add a domain that starts with <Bold>api-</Bold>, at most 19 characters.</TextBlock></DockPanel>
+      <DockPanel Margin="0,0,0,8"><TextBlock Width="22" Text="3."/><TextBlock TextWrapping="Wrap">Copy the <Bold>token</Bold> from the top of that page.</TextBlock></DockPanel>
+      </StackPanel>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=DuckName}" Content="Name"/>
+      <DockPanel><TextBlock DockPanel.Dock="Right" Text=".duckdns.org" VerticalAlignment="Center" Margin="8,0,0,0"/><TextBox x:Name="DuckName"/></DockPanel>
+      <TextBlock x:Name="DuckNameHint" Style="{StaticResource Hint}" Text="Names with a certificate are public, so don't use your own name in it."/>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=DuckToken}" Content="Token"/>
+      <PasswordBox x:Name="DuckToken"/>
+      <TextBlock x:Name="DuckTokenHint" Style="{StaticResource Hint}" Text="Setup tries the name and token right away, so you see a typing mistake before anything is installed."/>
+      <Label Style="{StaticResource Label}" x:Name="DuckMakerLabel" Target="{Binding ElementName=DuckMaker}" Content="Who makes the certificate" Visibility="Collapsed"/>
+      <ComboBox x:Name="DuckMaker" MinHeight="38" SelectedIndex="0" Visibility="Collapsed"><ComboBoxItem Content="Let's Encrypt"/><ComboBoxItem Content="ZeroSSL"/><ComboBoxItem Content="Actalis"/></ComboBox>
+      <StackPanel x:Name="DuckMailPart">
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=DuckMail}" Content="Your email"/>
+      <TextBox x:Name="DuckMail"/>
+      <TextBlock x:Name="DuckMailHint" Style="{StaticResource Hint}" Text="ZeroSSL makes the certificate and wants an email address."/>
+      </StackPanel>
+      <Expander x:Name="DuckActalis" Margin="0,16,0,0" Header="My vacuum is an older model, such as an S5 Max, S7 or Q5+"><StackPanel Margin="22,6,0,0">
+        <TextBlock TextWrapping="Wrap"><Run x:Name="DuckActalisWhy" Text="Those often refuse the usual certificate and mostly accept one from Actalis."/> In <Hyperlink NavigateUri="https://www.actalis.com/subscription">an Actalis account</Hyperlink>, open Manage with ACME and copy the two codes for <Bold>90-day</Bold> certificates. Their free plan includes it, but they may ask for a payment method. If the page doesn't open in Firefox, use another browser. <Hyperlink NavigateUri="https://github.com/Python-roborock/local_roborock_server/blob/main/docs/tested_vacuums.md">See what other people's vacuums accept</Hyperlink></TextBlock>
+        <Label Style="{StaticResource Label}" Target="{Binding ElementName=DuckKid}" Content="KID"/>
+        <TextBox x:Name="DuckKid"/>
+        <Label Style="{StaticResource Label}" Target="{Binding ElementName=DuckHmac}" Content="KEY"/>
+        <PasswordBox x:Name="DuckHmac"/>
+      </StackPanel></Expander>
+    </StackPanel>
+    <StackPanel x:Name="PageDynv6" Visibility="Collapsed" Margin="0,12,0,0">
+      <StackPanel x:Name="ShortSteps">
+      <DockPanel Margin="0,0,0,8"><TextBlock Width="22" Text="1."/><TextBlock TextWrapping="Wrap">Make a free account at <Hyperlink NavigateUri="https://dynv6.com">dynv6.com</Hyperlink> and sign in.</TextBlock></DockPanel>
+      <DockPanel Margin="0,0,0,8"><TextBlock Width="22" Text="2."/><TextBlock TextWrapping="Wrap">Open <Hyperlink NavigateUri="https://dynv6.com/keys">Keys</Hyperlink> there and copy an <Bold>HTTP token</Bold>. If the list is empty, add one.</TextBlock></DockPanel>
+      </StackPanel>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=ShortName}" Content="Name"/>
+      <StackPanel Orientation="Horizontal"><TextBox x:Name="ShortName" Width="130"/><ComboBox x:Name="ShortEnding" Margin="8,0,0,0" Padding="8,7" SelectedIndex="0" VerticalContentAlignment="Center"><ComboBoxItem Content=".v6.army"/><ComboBoxItem Content=".v6.navy"/></ComboBox></StackPanel>
+      <TextBlock x:Name="ShortNameHint" Style="{StaticResource Hint}" Text="At most 4 letters or digits, because the camera can't find longer names. Setup adds the name to your account. If someone already has it, it tells you, and you try others."/>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=ShortToken}" Content="Token"/>
+      <PasswordBox x:Name="ShortToken"/>
+      <TextBlock x:Name="ShortTokenHint" Style="{StaticResource Hint}" Text="Setup tries it right away."/>
+      <Label Style="{StaticResource Label}" x:Name="ShortMakerLabel" Target="{Binding ElementName=ShortMaker}" Content="Who makes the certificate" Visibility="Collapsed"/>
+      <ComboBox x:Name="ShortMaker" MinHeight="38" SelectedIndex="0" Visibility="Collapsed"><ComboBoxItem Content="Let's Encrypt"/><ComboBoxItem Content="ZeroSSL"/></ComboBox>
+      <StackPanel x:Name="ShortMailPart">
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=ShortMail}" Content="Your email"/>
+      <TextBox x:Name="ShortMail"/>
+      <TextBlock x:Name="ShortMailHint" Style="{StaticResource Hint}" Text="ZeroSSL makes the certificate and wants an email address."/>
+      </StackPanel>
+      <TextBlock Style="{StaticResource Hint}" Margin="0,16,0,0" Text="You watch the video in VacMITM, the LocalRock app, the Roborock app or Home Assistant. It's still a trial, and it doesn't work with every camera model yet."/>
+    </StackPanel>
+    <StackPanel x:Name="PageDomain" Visibility="Collapsed" Margin="0,12,0,0">
+      <StackPanel x:Name="DomainSteps">
+      <DockPanel Margin="0,0,0,8"><TextBlock Width="22" Text="1."/><TextBlock TextWrapping="Wrap">Is your domain's DNS somewhere else? <Hyperlink NavigateUri="https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/">Move it to Cloudflare</Hyperlink>. The domain itself can stay where you bought it.</TextBlock></DockPanel>
+      <DockPanel Margin="0,0,0,8"><TextBlock Width="22" Text="2."/><TextBlock TextWrapping="Wrap">In Cloudflare, make an <Hyperlink NavigateUri="https://dash.cloudflare.com/profile/api-tokens">API token</Hyperlink> from the template <Bold>Edit zone DNS</Bold>, for this domain only.</TextBlock></DockPanel>
+      </StackPanel>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=DomainName}" Content="Server name"/>
+      <TextBox x:Name="DomainName"/>
+      <TextBlock x:Name="DomainNameHint" Style="{StaticResource Hint}" Text="For example api-rr.example.com. It starts with api-, with at most 27 characters after that."/>
+      <CheckBox x:Name="DomainVideo" Margin="0,10,0,0"><TextBlock TextWrapping="Wrap">I want live video from the vacuum's camera. Then it's at most 14 characters after api-.</TextBlock></CheckBox>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=DomainToken}" Content="Cloudflare token"/>
+      <PasswordBox x:Name="DomainToken"/>
+      <TextBlock x:Name="DomainTokenHint" Style="{StaticResource Hint}" Text="Setup tries it right away."/>
+      <Label Style="{StaticResource Label}" x:Name="DomainMakerLabel" Target="{Binding ElementName=DomainMaker}" Content="Who makes the certificate" Visibility="Collapsed"/>
+      <ComboBox x:Name="DomainMaker" MinHeight="38" SelectedIndex="0" Visibility="Collapsed"><ComboBoxItem Content="Let's Encrypt"/><ComboBoxItem Content="ZeroSSL"/><ComboBoxItem Content="Actalis"/></ComboBox>
+      <StackPanel x:Name="DomainMailPart">
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=DomainMail}" Content="Your email"/>
+      <TextBox x:Name="DomainMail"/>
+      <TextBlock x:Name="DomainMailHint" Style="{StaticResource Hint}" Text="ZeroSSL makes the certificate and wants an email address."/>
+      </StackPanel>
+      <Expander x:Name="DomainActalis" Margin="0,16,0,0" Header="My vacuum is an older model, such as an S5 Max, S7 or Q5+"><StackPanel Margin="22,6,0,0">
+        <TextBlock TextWrapping="Wrap"><Run x:Name="DomainActalisWhy" Text="Those often refuse the usual certificate and mostly accept one from Actalis."/> In <Hyperlink NavigateUri="https://www.actalis.com/subscription">an Actalis account</Hyperlink>, open Manage with ACME and copy the two codes for <Bold>90-day</Bold> certificates. Their free plan includes it, but they may ask for a payment method. If the page doesn't open in Firefox, use another browser. <Hyperlink NavigateUri="https://github.com/Python-roborock/local_roborock_server/blob/main/docs/tested_vacuums.md">See what other people's vacuums accept</Hyperlink></TextBlock>
+        <Label Style="{StaticResource Label}" Target="{Binding ElementName=DomainKid}" Content="KID"/>
+        <TextBox x:Name="DomainKid"/>
+        <Label Style="{StaticResource Label}" Target="{Binding ElementName=DomainHmac}" Content="KEY"/>
+        <PasswordBox x:Name="DomainHmac"/>
+      </StackPanel></Expander>
+    </StackPanel>
+    <StackPanel x:Name="PageFiles" Visibility="Collapsed">
+      <TextBlock x:Name="FilesAccepts" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,16,0,0" Visibility="Collapsed"/>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=FilesName}" Content="Server name"/>
+      <TextBox x:Name="FilesName"/>
+      <TextBlock x:Name="FilesNameHint" Style="{StaticResource Hint}" Text="For example api-rr.example.com. It starts with api-, with at most 27 characters after that."/>
+      <CheckBox x:Name="FilesVideo" Margin="0,10,0,0"><TextBlock TextWrapping="Wrap">I want live video from the vacuum's camera. Then it's at most 14 characters after api-, and the certificate also has to be for the name without api-.</TextBlock></CheckBox>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=FilesCertificate}" Content="Certificate file, with the full chain"/>
+      <DockPanel><Button x:Name="FilesCertificateBrowse" DockPanel.Dock="Right" Content="Browse" Padding="14,6" Margin="8,0,0,0"/><TextBox x:Name="FilesCertificate"/></DockPanel>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=FilesKey}" Content="Private key file"/>
+      <DockPanel><Button x:Name="FilesKeyBrowse" DockPanel.Dock="Right" Content="Browse" Padding="14,6" Margin="8,0,0,0"/><TextBox x:Name="FilesKey"/></DockPanel>
+      <TextBlock TextWrapping="Wrap" Margin="0,16,0,0"><Bold>Nothing renews this one for you.</Bold> The dashboard warns you before it runs out, and the guide shows where the new files go.</TextBlock>
+    </StackPanel>
+
+    <StackPanel x:Name="PageForm" Visibility="Collapsed">
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=Password}" Content="Dashboard password"/>
+      <PasswordBox x:Name="Password"/>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=Repeat}" Content="Same password again"/>
+      <PasswordBox x:Name="Repeat"/>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=Email}" Content="App sign-in name"/>
+      <TextBox x:Name="Email" Text="vacuum@home.example"/>
+      <TextBlock Style="{StaticResource Hint}" Text="Home Assistant or the phone app signs in to your server with this. It has to look like an email address but can be made up. Nothing is ever sent to it."/>
+      <Label Style="{StaticResource Label}" Target="{Binding ElementName=Pin}" Content="App PIN (6 digits)"/>
+      <TextBox x:Name="Pin" MaxLength="6" Width="130" HorizontalAlignment="Left"/>
+      <TextBlock Style="{StaticResource Hint}" Text="Vacuum apps email you a code when you sign in. Your server doesn't send email, so you type this PIN instead. Write it down."/>
+      <StackPanel x:Name="AwakePart" Visibility="Collapsed" Margin="0,20,0,0">
+        <CheckBox x:Name="Awake" IsChecked="True" VerticalContentAlignment="Center"><TextBlock TextWrapping="Wrap">Keep this PC awake while it's plugged in</TextBlock></CheckBox>
+        <TextBlock x:Name="AwakeHint" Style="{StaticResource Hint}"/>
+      </StackPanel>
+      <TextBlock Style="{StaticResource Hint}" Margin="0,18,0,0" Text="Your server runs inside Docker Desktop, a free program. Setup downloads and installs it for you, if it isn't there yet. In all, setup downloads about 1 GB."/>
+      <CheckBox x:Name="Terms" Margin="0,8,0,0" VerticalContentAlignment="Center"><TextBlock TextWrapping="Wrap">I accept <Hyperlink x:Name="TermsLink" NavigateUri="https://www.docker.com/legal/docker-subscription-service-agreement">Docker's terms</Hyperlink>. It's free for personal use.</TextBlock></CheckBox>
+    </StackPanel>
+    </StackPanel>
+
+    <StackPanel x:Name="Progress" Margin="28,20,28,26" Visibility="Collapsed">
+      <StackPanel x:Name="Steps"/>
+      <Border Background="White" CornerRadius="8" Padding="16,13" Margin="0,16,0,0"><StackPanel>
+        <TextBlock x:Name="Status" TextWrapping="Wrap" FontWeight="SemiBold"/>
+        <TextBox x:Name="Extra" Visibility="Collapsed" IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0" TextWrapping="Wrap" Margin="0,8,0,0"/>
+        <ProgressBar x:Name="Working" IsIndeterminate="True" Height="4" Margin="0,12,0,0" Foreground="#17181A" BorderThickness="0" Background="#EAEAEB"/>
+      </StackPanel></Border>
+      <WrapPanel x:Name="Buttons" Margin="0,16,0,0">
+        <Button x:Name="Main" Background="#17181A" Foreground="White" Visibility="Collapsed"/>
+        <Button x:Name="Second" Visibility="Collapsed"/>
+        <Button x:Name="Third" Visibility="Collapsed"/>
+      </WrapPanel>
+    </StackPanel>
+    </StackPanel></ScrollViewer>
+    <!-- Below the part that scrolls, so that nobody has to look for the buttons. -->
+    <StackPanel Grid.Row="2" Margin="28,0,28,26" Visibility="{Binding Visibility, ElementName=Pages}">
+      <TextBlock x:Name="PageError" Foreground="#B42318" TextWrapping="Wrap" Margin="0,12,0,0"/>
+      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+        <Button x:Name="Next" Content="Next" IsDefault="True" Background="#17181A" Foreground="White"/>
+        <Button x:Name="Back" Content="Back"/>
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</Window>

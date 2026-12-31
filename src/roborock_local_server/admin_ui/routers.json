@@ -1,0 +1,381 @@
+[
+  {
+    "id": "glinet",
+    "names": "yes",
+    "blocks": "yes",
+    "name": "GL.iNet (Flint, Beryl, Slate and others)",
+    "open": "http://192.168.8.1",
+    "note": "",
+    "reserve": [
+      "Open **Clients** and find the server's computer.",
+      "Reserve its address."
+    ],
+    "dns": [
+      "Open **Network**, then **DNS**.",
+      "Under **Edit Hosts**, add this line at the bottom, then save:",
+      {"copy": "{pc} {server}"}
+    ],
+    "mac": [
+      "Open **Clients** and find the device.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Open **System**, then **Advanced Settings**, then **Go To LuCI**. Sign in with the router's password.",
+      "Open **Network**, then **Firewall**, then the **Traffic Rules** tab. Choose **Add**.",
+      "Fill it in like this. The last two are on the **Advanced Settings** tab.",
+      {"table": [["Name", "Vacuum no internet"], ["Protocol", "Any"], ["Source zone", "lan"], ["Destination zone", "wan"], ["Action", "reject"], ["Source MAC address", "the vacuum's MAC address"], ["Restrict to address family", "IPv4 and IPv6"]]},
+      "Choose **Save**, then **Save & Apply**.",
+      "Only if your router runs a VPN client: add a second rule just like it, with the VPN's zone as the destination zone.",
+      "Does **Vacuum no internet** already exist? Then just edit it: put this vacuum's MAC address in, keep any other vacuum's, and switch it on."
+    ]
+  },
+  {
+    "id": "asus",
+    "names": "no",
+    "blocks": "unsure",
+    "name": "ASUS",
+    "open": "http://www.asusrouter.com",
+    "note": "Needs one extra device for the server's name. Step {router/dns} explains it. The maker doesn't say if this block leaves your home network working. If the vacuum can't connect after step {pair/block}, that's likely why.",
+    "reserve": [
+      "Open **LAN**, then the **DHCP Server** tab.",
+      "Set **Enable Manual Assignment** to **Yes**.",
+      "Pick the server's computer, enter this address, choose **+**, then **Apply**:",
+      {"copy": "{pc}"}
+    ],
+    "dns": [
+      "ASUS's own software doesn't seem to have a setting for this. You need **Pi-hole** or **AdGuard Home** on another device that's always on, such as a Raspberry Pi. If you don't have a device like that, a router that can hold the entry itself, such as a GL.iNet, is the easier way.",
+      "In Pi-hole, add a **local DNS record**. In AdGuard Home, it's called a **DNS rewrite**. Use this name and address:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"},
+      "Back in the router, open **LAN**, then **DHCP Server**. Put that device's address in **DNS Server 1**.",
+      "Set **Advertise router's IP in addition to user-specified DNS** to **No**, then **Apply**."
+    ],
+    "mac": [
+      "Open **Network Map**, then **Clients**, and find the device.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Open **Network Map**, then **Clients**, and choose the vacuum.",
+      "Turn on **Block Internet Access**, then **Apply**."
+    ]
+  },
+  {
+    "id": "eero",
+    "names": "no",
+    "blocks": "unsure",
+    "name": "eero",
+    "open": "",
+    "note": "Needs one extra device for the server's name. Step {router/dns} explains it. The maker doesn't say if this block leaves your home network working. If the vacuum can't connect after step {pair/block}, that's likely why. You do everything in the eero app.",
+    "reserve": [
+      "In the eero app, open **Settings**, then **Advanced networking**, then **Reservations & port forwarding**.",
+      "Add a reservation, pick the server's computer and save it with this address:",
+      {"copy": "{pc}"}
+    ],
+    "dns": [
+      "eero doesn't seem to have a setting for this. You need **Pi-hole** or **AdGuard Home** on another device that's always on, such as a Raspberry Pi. If you don't have a device like that, a router that can hold the entry itself, such as a GL.iNet, is the easier way.",
+      "In Pi-hole, add a **local DNS record**. In AdGuard Home, it's called a **DNS rewrite**. Use this name and address:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"},
+      "In the eero app's network settings, open **DNS** and choose a custom DNS server. Enter that device's address. With eero Plus this may not work."
+    ],
+    "mac": [
+      "In the eero app, open the list of devices and tap the device.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Turn the vacuum off, then plug the internet cable back in. The app may need the internet to save this.",
+      "In the eero app, tap the vacuum in the list of devices, then **Pause**. Don't use **Block**, which takes it off your Wi-Fi.",
+      "Turn the vacuum back on."
+    ]
+  },
+  {
+    "id": "fritzbox",
+    "names": "no",
+    "blocks": "yes",
+    "name": "FRITZ!Box",
+    "open": "http://fritz.box",
+    "note": "Needs one extra device for the server's name. Step {router/dns} explains it. The maker says a blocked device can still use your home network.",
+    "reserve": [
+      "Open **Home Network**, then **Network**. Choose the edit button next to the server's computer.",
+      "Tick **Always assign this network device the same IPv4 address**, then save."
+    ],
+    "dns": [
+      "FRITZ!Box doesn't seem to have a setting for this. You need **Pi-hole** or **AdGuard Home** on another device that's always on, such as a Raspberry Pi. If you don't have a device like that, a router that can hold the entry itself, such as a GL.iNet, is the easier way.",
+      "In Pi-hole, add a **local DNS record**. In AdGuard Home, it's called a **DNS rewrite**. Use this name and address:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"},
+      "Back in the router, open **Home Network**, then **Network**, then the **Network Settings** tab. In the IPv4 settings, enter that device's address as the **Local DNS server**, then save."
+    ],
+    "mac": [
+      "Open **Home Network**, then **Network**, and open the device's details.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Open **Internet**, then **Filters**, then the **Parental Controls** tab.",
+      "Choose **Block** for the vacuum."
+    ]
+  },
+  {
+    "id": "google",
+    "names": "no",
+    "blocks": "unsure",
+    "name": "Google Nest Wifi or Google Wifi",
+    "open": "",
+    "note": "Needs one extra device for the server's name. Step {router/dns} explains it. The maker doesn't say if this block leaves your home network working. If the vacuum can't connect after step {pair/block}, that's likely why. Google also asks how long to pause a device. If it won't let you pause with no end, use another router, because the block must stay on for good.",
+    "reserve": [
+      "In the Google Home app, open **Wifi**, then **Network settings**, then **Advanced networking**.",
+      "Tap **DHCP IP reservations**, then **Add IP reservations**. Pick the server's computer and save it with this address:",
+      {"copy": "{pc}"}
+    ],
+    "dns": [
+      "Google doesn't seem to have a setting for this. You need **Pi-hole** or **AdGuard Home** on another device that's always on, such as a Raspberry Pi. If you don't have a device like that, a router that can hold the entry itself, such as a GL.iNet, is the easier way.",
+      "In Pi-hole, add a **local DNS record**. In AdGuard Home, it's called a **DNS rewrite**. Use this name and address:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"},
+      "In **Advanced networking**, tap **DNS**, then **Custom**. Enter that device's address and save."
+    ],
+    "mac": [
+      "In the Google Home app, open **Wifi**, then the list of devices, and tap the device.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Turn the vacuum off, then plug the internet cable back in. The app may need the internet to save this.",
+      "In the Google Home app, open **Wifi**, then the list of devices, and tap the vacuum.",
+      "Tap **Pause device** and choose no end time.",
+      "Turn the vacuum back on."
+    ]
+  },
+  {
+    "id": "linksys",
+    "names": "no",
+    "blocks": "unsure",
+    "name": "Linksys",
+    "open": "http://192.168.1.1",
+    "note": "Needs one extra device for the server's name. Step {router/dns} explains it. The maker doesn't say if this block leaves your home network working. If the vacuum can't connect after step {pair/block}, that's likely why.",
+    "reserve": [
+      "Open **Connectivity**, then the **Local Network** tab, then **DHCP Reservations**.",
+      "Pick the server's computer, choose **Add DHCP Reservation**, then save."
+    ],
+    "dns": [
+      "Linksys doesn't seem to have a setting for this. You need **Pi-hole** or **AdGuard Home** on another device that's always on, such as a Raspberry Pi. If you don't have a device like that, a router that can hold the entry itself, such as a GL.iNet, is the easier way.",
+      "In Pi-hole, add a **local DNS record**. In AdGuard Home, it's called a **DNS rewrite**. Use this name and address:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"},
+      "Back in the router, open **Connectivity**, then **Local Network**. Enter that device's address as **Static DNS 1**, then save."
+    ],
+    "mac": [
+      "Open the list of devices and choose the device.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Open **Parental Controls** and turn it on.",
+      "Pick the vacuum and set **Block Internet access** to **Always**, then save."
+    ]
+  },
+  {
+    "id": "netgear",
+    "names": "no",
+    "blocks": "unsure",
+    "name": "Netgear (Nighthawk, Orbi)",
+    "open": "http://www.routerlogin.net",
+    "note": "Needs one extra device for the server's name. Step {router/dns} explains it. Netgear says a blocked device can still use your home network, but some owners say it can't. If the vacuum can't connect after step {pair/block}, use the last way listed there.",
+    "reserve": [
+      "Open **Advanced**, then **Setup**, then **LAN Setup**.",
+      "Under **Address Reservation**, choose **Add**. Pick the server's computer, check the address, then **Apply**:",
+      {"copy": "{pc}"}
+    ],
+    "dns": [
+      "Netgear doesn't seem to have a setting for this. You need **Pi-hole** or **AdGuard Home** on another device that's always on, such as a Raspberry Pi. If you don't have a device like that, a router that can hold the entry itself, such as a GL.iNet, is the easier way.",
+      "In Pi-hole, add a **local DNS record**. In AdGuard Home, it's called a **DNS rewrite**. Use this name and address:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"},
+      "Back in the router, open **Internet**. Under **Domain Name Server (DNS) Address**, choose **Use These DNS Servers** and enter that device's address. Then **Apply**."
+    ],
+    "mac": [
+      "Open **Attached Devices** and find the device.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Open **Advanced**, then **Security**, then **Access Control**, and turn it on. Keep new devices allowed.",
+      "Tick the vacuum, choose **Block**, then **Apply**.",
+      "Only if the vacuum then can't connect to your server: undo that. Under **Security**, open **Block Services** and choose **Always**, then **Add**. Block all ports (1 to 65535, TCP/UDP) for just the vacuum's IP address. Also reserve that address under **LAN Setup**, so it doesn't change."
+    ]
+  },
+  {
+    "id": "openwrt",
+    "names": "yes",
+    "blocks": "yes",
+    "name": "OpenWrt",
+    "open": "http://192.168.1.1",
+    "note": "",
+    "reserve": [
+      "Open **Network**, then **DHCP and DNS**, then the **Static Leases** tab.",
+      "Choose **Add**, pick the server's computer and enter this address. Then **Save & Apply**:",
+      {"copy": "{pc}"}
+    ],
+    "dns": [
+      "Open **Network**, then **DHCP and DNS**, then the **Hostnames** tab. On some versions it's **Network**, then **Hostnames**, or a **DNS Records** tab.",
+      "Choose **Add**, enter this name and address, then **Save & Apply**:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"}
+    ],
+    "mac": [
+      "Open **Status**, then **Overview**, and find the device under the active DHCP leases.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Open **Network**, then **Firewall**, then the **Traffic Rules** tab. Choose **Add**.",
+      "Fill it in like this. The last two are on the **Advanced Settings** tab.",
+      {"table": [["Name", "Vacuum no internet"], ["Protocol", "Any"], ["Source zone", "lan"], ["Destination zone", "wan"], ["Action", "reject"], ["Source MAC address", "the vacuum's MAC address"], ["Restrict to address family", "IPv4 and IPv6"]]},
+      "Choose **Save**, then **Save & Apply**.",
+      "Only if your router runs a VPN client: add a second rule just like it, with the VPN's zone as the destination zone.",
+      "Does **Vacuum no internet** already exist? Then just edit it: put this vacuum's MAC address in, keep any other vacuum's, and switch it on."
+    ]
+  },
+  {
+    "id": "archer",
+    "names": "no",
+    "blocks": "unsure",
+    "name": "TP-Link Archer",
+    "open": "http://tplinkwifi.net",
+    "note": "Needs one extra device for the server's name. Step {router/dns} explains it. On some models the block also cuts off your home network. If the vacuum can't connect after step {pair/block}, use the last way listed there.",
+    "reserve": [
+      "Open **Advanced**, then **Network**, then **DHCP Server**.",
+      "Under **Address Reservation**, choose **Add**. Pick the server's computer, enter this address, then save:",
+      {"copy": "{pc}"}
+    ],
+    "dns": [
+      "TP-Link Archer doesn't seem to have a setting for this. You need **Pi-hole** or **AdGuard Home** on another device that's always on, such as a Raspberry Pi. If you don't have a device like that, a router that can hold the entry itself, such as a GL.iNet, is the easier way.",
+      "In Pi-hole, add a **local DNS record**. In AdGuard Home, it's called a **DNS rewrite**. Use this name and address:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"},
+      "Back in the router, open **Advanced**, then **Network**, then **DHCP Server**. Enter that device's address as the **Primary DNS**, then save."
+    ],
+    "mac": [
+      "Open the list of clients on the **Network Map** and find the device.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Open **Advanced**, then **Security**, then **Access Control**, and turn it on.",
+      "Choose the **deny list** or **blacklist**, add the vacuum, then save.",
+      "Only if the vacuum then can't connect to your server: undo that and block its internet under **Parental Controls**."
+    ]
+  },
+  {
+    "id": "deco",
+    "names": "no",
+    "blocks": "unsure",
+    "name": "TP-Link Deco",
+    "open": "",
+    "note": "Needs one extra device for the server's name. Step {router/dns} explains it. Owners disagree on whether the block leaves your home network working. If the vacuum can't connect after step {pair/block}, that's likely why. You do everything in the Deco app.",
+    "reserve": [
+      "In the Deco app, open **More**, then **Advanced**, then **Address Reservation**.",
+      "Add the server's computer with this address, then save:",
+      {"copy": "{pc}"}
+    ],
+    "dns": [
+      "Deco doesn't seem to have a setting for this. You need **Pi-hole** or **AdGuard Home** on another device that's always on, such as a Raspberry Pi. If you don't have a device like that, a router that can hold the entry itself, such as a GL.iNet, is the easier way.",
+      "In Pi-hole, add a **local DNS record**. In AdGuard Home, it's called a **DNS rewrite**. Use this name and address:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"},
+      "In the Deco app, open **More**, then **Advanced**, then **DHCP Server**. Enter that device's address as the **Primary DNS**, then save."
+    ],
+    "mac": [
+      "In the Deco app, tap the device in the list of clients.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Turn the vacuum off, then plug the internet cable back in. The app may need the internet to save this.",
+      "In the Deco app, open **Parental Controls** and make a profile with only the vacuum in it.",
+      "Pause the internet for that profile. Don't use the **Block List**, which takes the vacuum off your Wi-Fi.",
+      "Turn the vacuum back on."
+    ]
+  },
+  {
+    "id": "unifi",
+    "names": "yes",
+    "blocks": "yes",
+    "name": "UniFi",
+    "open": "https://192.168.1.1",
+    "note": "These menu names are from UniFi Network 9.4. Other versions differ a little.",
+    "reserve": [
+      "Open **Client Devices** and choose the server's computer.",
+      "In its settings, turn on **Fixed IP Address** with this address, then apply:",
+      {"copy": "{pc}"}
+    ],
+    "dns": [
+      "Open **Settings**, then **Policy Table**, then **Create New Policy**, then **DNS**.",
+      "Choose the type **Host (A)**, enter this name and address, then apply:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"}
+    ],
+    "mac": [
+      "Open **Client Devices** and choose the device.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Open **Settings**, then **Policy Table**, then **Create New Policy**, and make a firewall policy.",
+      "Fill it in like this, then apply.",
+      {"table": [["Name", "Vacuum no internet"], ["Source zone", "Internal"], ["Source device", "the vacuum"], ["Action", "Block"], ["Destination zone", "External"], ["IP version", "Both"], ["Protocol", "All"]]},
+      "Does **Vacuum no internet** already exist? Then just edit it: add this vacuum, keep any other one, and switch it on."
+    ]
+  },
+  {
+    "id": "provider",
+    "names": "maybe",
+    "blocks": "maybe",
+    "name": "A box from my internet provider (Xfinity, Spectrum, AT&T and others)",
+    "open": "",
+    "note": "Many of these boxes can't do step {router/dns}, so look at that one first. If yours can't, connect your own router to the box, such as a GL.iNet. Put the server's computer, your phone and the vacuum on that router, then pick it in this list instead.",
+    "reserve": [
+      "In the provider's app or the box's admin page, find the list of connected devices and pick the server's computer.",
+      "Look for **reserved IP** or **DHCP reservation**, and use this address:",
+      {"copy": "{pc}"}
+    ],
+    "dns": [
+      "Look for **local DNS**, **DNS records** or **host names**. If you find it, add this name and address:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"},
+      "If there's nothing like that, this box can't do it by itself. Connect your own router, as described above."
+    ],
+    "mac": [
+      "Find the list of connected devices and pick the device.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Turn the vacuum off, then plug the internet cable back in. The app may need the internet to save this.",
+      "In the provider's app, pick the vacuum and **pause** its internet with no end time. Don't pick an option that takes it off your Wi-Fi.",
+      "Turn the vacuum back on."
+    ]
+  },
+  {
+    "id": "other",
+    "names": "maybe",
+    "blocks": "maybe",
+    "name": "Another router",
+    "open": "",
+    "note": "The menu names differ on every router. If you can't find something, search the web for your router's model and the words in bold.",
+    "reserve": [
+      "Find the list of connected devices and pick the server's computer.",
+      "Look for **DHCP reservation**, **static lease** or **always use this IP address**, and turn it on with this address:",
+      {"copy": "{pc}"}
+    ],
+    "dns": [
+      "Look for **local DNS**, **DNS records** or **host names**.",
+      "Add an entry with this name and address, then save:",
+      {"copy": "{server}"},
+      {"copy": "{pc}"},
+      "If your router has nothing like that, you need **Pi-hole** or **AdGuard Home** on another device that's always on. Add the name and address there, then enter that device's address as the **DNS server** in your router's **DHCP** settings. If you don't have a device like that, a router that can hold the entry itself, such as a GL.iNet, is the easier way."
+    ],
+    "mac": [
+      "Find the list of connected devices and pick the device.",
+      "Copy its **MAC address**. It looks like A1:B2:C3:D4:E5:F6."
+    ],
+    "block": [
+      "Look for **block internet access** or **pause** for one device. It's often under **parental controls** or **access control**.",
+      "Turn it on for the vacuum with no end time, then save. Don't pick an option that takes it off your Wi-Fi.",
+      "Only if the vacuum then can't connect to your server: undo that block, because it cuts off your home network too. Look for **firewall rules** instead, and block traffic from the vacuum to the internet (WAN).",
+      "If you manage the router in an app and the change won't save, turn the vacuum off and plug the internet cable back in. Block the vacuum, then turn it back on."
+    ]
+  }
+]

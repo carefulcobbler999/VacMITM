@@ -1,0 +1,68 @@
+VacMITM
+Your vacuum, minus the cloud.
+
+VacMITM isn't maintained. It's shared as it is, with no updates or support
+planned.
+
+You need a Windows PC that stays on, with 8 GB of memory and 12 GB of free space.
+Windows 11 has to be version 23H2 or newer, Windows 10 version 22H2.
+You also need a second computer with Wi-Fi once, to pair the vacuum, and access
+to your router's settings.
+
+Most Roborock vacuums since the S4 work. The Q7 M5, L5 and TF+ and the Q10 X5
+and S5 don't yet, and neither do many that were sold in China. Some routers need
+one extra device. Setup first asks which vacuum and which router you have, and
+tells you what yours need before it installs anything.
+
+
+INSTALL
+
+1. Right-click the zip file and choose Properties. If there is a box called
+   Unblock at the bottom, tick it. Choose OK.
+
+2. Right-click the zip file again and choose Extract All.
+
+3. Move the VacMITM folder to a place where it can stay, for example C:\VacMITM.
+   Your server runs from that folder, so don't delete it later.
+   Don't use a folder in OneDrive. It would upload your passwords and the maps
+   of your home. On many PCs, Desktop and Documents are in OneDrive.
+
+4. Open the VacMITM folder and double-click Install VacMITM.
+   If Windows warns you, choose Run, or More info and then Run anyway.
+
+Setup does the rest. It also installs what the server needs: Docker Desktop, WSL
+from Microsoft and, if you choose it, Tailscale. That's about 1 GB to download,
+and Windows usually has to restart once. When it's done, it opens a guide for
+your router, your vacuum and your app.
+
+
+WINDOWS SAYS THAT SMART APP CONTROL BLOCKED IT
+
+Some newer PCs have this. It only allows programs that Microsoft knows, and
+there is no exception for a single one. First do step 1 above and extract the
+zip again. If it's still blocked, you have two choices:
+
+- Use another PC for the server.
+- Turn it off: open Windows Security, App & browser control, Smart App Control
+  settings, and choose Off. This PC then has less protection against unknown
+  programs. It has to stay off, because VacMITM also uses a small script to
+  renew its certificate.
+
+
+WINDOWS IS IN S MODE
+
+Then it only runs apps from the Microsoft Store, and setup can't start. You can
+leave S mode for free in Settings, System, Activation. You can't go back to it.
+
+
+CREDITS AND DISCLAIMER
+
+VacMITM is built on Roborock Local Server by Luke Lashley and its contributors,
+and on LocalRock Web by Sidon Kodraliu. Both have the MIT license. README.md in
+the VacMITM folder names everyone.
+
+This software is provided "as is", without warranty of any kind. Running this
+stack involves modifying how your Roborock vacuum communicates with the network.
+You are solely responsible for any damage to your hardware, data loss, network
+exposure, or other consequences. Use at your own risk. This project is not
+affiliated with, endorsed by, or sponsored by Roborock.

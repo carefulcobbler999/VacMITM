@@ -1,0 +1,73 @@
+/* VacMITM's look for LocalRock Web: neutral colors, thin lines, the Geist typeface. Color is kept for a status.
+   Loaded after LocalRock Web's own styles, so only the differences are here. */
+@font-face { font-family: Geist; src: url('/admin/fonts/Geist.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/admin/fonts/GeistMono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+
+/* The map is drawn on a canvas, which can only read a finished color, not light-dark(). Registered as colors, the browser works them out first. */
+@property --primary { syntax: '<color>'; inherits: true; initial-value: #17181a; }
+@property --on-primary { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+
+:root, :root:not([data-theme='light']), :root[data-theme='dark'] {
+  color-scheme: light dark;
+  --primary: light-dark(#17181a, #f0f0f1);
+  --on-primary: light-dark(#ffffff, #101113);
+  --primary-container: light-dark(#ececee, #232528);
+  --on-primary-container: light-dark(#17181a, #f0f0f1);
+  --tertiary: light-dark(#595c63, #a5a7ad);
+  --tertiary-container: light-dark(#ececee, #232528);
+  --error: light-dark(#b42318, #ef7a70);
+  --on-error: light-dark(#ffffff, #101113);
+  --error-container: light-dark(#fdf0ee, #2a1917);
+  --on-error-container: light-dark(#17181a, #f0f0f1);
+  --surface: light-dark(#ffffff, #101113);
+  --surface-lowest: light-dark(#ffffff, #101113);
+  --surface-low: light-dark(#ffffff, #101113);
+  --surface-container: light-dark(#f7f7f8, #17191b);
+  --surface-high: light-dark(#ececee, #1c1d20);
+  --surface-highest: light-dark(#e6e7e9, #26282b);
+  --on-surface: light-dark(#17181a, #f0f0f1);
+  --on-surface-variant: light-dark(#595c63, #a5a7ad);
+  --outline: light-dark(#85888f, #6f7279);
+  --outline-variant: light-dark(#e6e7e9, #26282b);
+  --border-strong: light-dark(#c9ccd0, #3c3f44);
+  --inverse-surface: light-dark(#17181a, #f0f0f1);
+  --inverse-on-surface: light-dark(#ffffff, #101113);
+  --hero: light-dark(#f7f7f8, #0b0c0d);
+  --good: light-dark(#157347, #5cc78e);
+  --warn: light-dark(#8a5700, #e3aa52);
+  --shadow-s: none;
+  --focus: light-dark(#17181a22, #f0f0f122);
+}
+html { background: transparent; }
+body { font-family: Geist, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; line-height: 1.5; }
+.mono, .btn .kbd { font-family: 'Geist Mono', 'Cascadia Mono', Consolas, monospace; }
+h1 { font-size: 26px; letter-spacing: -0.022em; line-height: 1.2; }
+
+/* No menu of its own: the dashboard's is beside this page. */
+.shell { display: block; height: 100dvh; }
+.main { height: 100dvh; }
+.page-header { padding: 26px clamp(16px, 2.6vw, 44px) 14px; }
+.page-body, .tab-page { padding-inline: clamp(16px, 2.6vw, 44px); }
+.tabbar { padding-inline: calc(clamp(16px, 2.6vw, 44px) - 10px); overflow-y: hidden; }
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.room-list { max-height: none; } /* one scroll bar for the column is enough */
+.overview, .editor { padding: 20px clamp(16px, 2.6vw, 44px) 24px; gap: 32px; }
+
+/* Thin lines instead of filled boxes. */
+.btn { font-weight: 500; }
+.btn.ghost { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 4px; }
+.chip-status, .stat-value, .stat-big { font-weight: 550; }
+.map-pane, .editor-canvas { border-radius: 10px; }
+.inspector { gap: 0; padding-right: 6px; }
+.inspector .panel { border: 0; border-top: 1px solid var(--outline-variant); border-radius: 0; padding: 18px 0; background: none; }
+.inspector .panel:first-child { border-top: 0; padding-top: 0; }
+.switch input:checked ~ .track { background: var(--good); }
+
+/* The moving picture of the vacuum, drawn by the dashboard's own scene.js. */
+.vac-picture { position: relative; width: 100%; max-width: 300px; margin: -6px auto 4px; }
+.scene { position: relative; aspect-ratio: 1.2; }
+.scene::before { content: ''; position: absolute; inset: 34% -4% -2%; background: radial-gradient(closest-side, light-dark(#0000, #ffffff17), #0000); pointer-events: none; }
+.scene canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s, filter 0.5s; }
+.scene canvas.ready { opacity: 1; }
+.scene.offline canvas.ready { filter: grayscale(1); opacity: 0.45; }
+.robot-card-map .vac-picture { max-width: 210px; margin: 0 auto; }

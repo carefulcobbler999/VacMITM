@@ -1,0 +1,15 @@
+*
+!README.md
+!pyproject.toml
+!requirements.txt
+!src/
+!src/**
+!start_onboarding_gui.py
+!onboarding_shared.py
+!ui.html
+!pairing/
+!pairing/**
+src/**/__pycache__/
+src/**/*.pyc
+src/**/*.pyo
+src/**/*.pyd

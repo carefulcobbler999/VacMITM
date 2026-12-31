@@ -1,0 +1,9 @@
+# Opt in only when turn.mode = "provided".
+# docker compose -f compose.yaml -f compose.turn.yaml up -d
+services:
+  roborock-local-server:
+    ports:
+      - "${ROBOROCK_SERVER_TURN_PORT:-3478}:${ROBOROCK_SERVER_TURN_PORT:-3478}/udp"
+      - "${ROBOROCK_SERVER_TURN_RELAY_PORTS:-49160-49179}:${ROBOROCK_SERVER_TURN_RELAY_PORTS:-49160-49179}/udp"
+    environment:
+      ROBOROCK_SERVER_TURN_RELAY_PORTS: ${ROBOROCK_SERVER_TURN_RELAY_PORTS:-49160-49179}
