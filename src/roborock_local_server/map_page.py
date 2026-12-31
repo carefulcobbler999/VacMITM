@@ -51,13 +51,13 @@ _LARGEST_REQUEST = 2 * 1024 * 1024
 _NOT_RUNNING = """<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="5"><title>Map &amp; cleaning</title>
 <style>@font-face{font-family:Geist;src:url(/admin/fonts/Geist.woff2);font-weight:100 900}:root{color-scheme:light dark}body{margin:0;padding:36px clamp(18px,3.4vw,72px);background:light-dark(#fff,#101113);color:light-dark(#17181a,#f0f0f1);font:15px/1.5 Geist,"Segoe UI",sans-serif}h1{margin:0 0 10px;font-size:30px;font-weight:600;letter-spacing:-.02em}p{max-width:60ch;margin:0 0 8px;color:light-dark(#595c63,#a5a7ad)}</style>
 <h1>The map isn't running right now</h1><p>Your vacuum and the rest of VacMITM keep working. This page tries again every few seconds.</p>
-<p>If it stays like this, open Docker Desktop on the server's computer and restart vacmitm-map.</p></html>"""
+<p>If it stays like this, HOW_TO_RESTART.</p></html>"""
 
 
 class MapPage:
     def __init__(self, supervisor: ReleaseSupervisor) -> None:
         self._supervisor = supervisor
-        # Set in compose.yaml. Where that container doesn't exist, like in the Home Assistant app, the dashboard leaves the page out.
+        # Set in compose.yaml and in the Home Assistant app. Without it, the dashboard leaves the page out.
         self._url = os.environ.get("VACMITM_MAP_URL", "").strip().rstrip("/")
         self.available = bool(self._url)
         # How LocalRock Web reaches this server. Both are in one private Docker network, so these names work without any DNS setup.
@@ -175,7 +175,8 @@ class MapPage:
         except (aiohttp.ClientError, asyncio.TimeoutError, RuntimeError, OSError) as error:
             _LOGGER.warning("Map & cleaning isn't answering: %s", error)
             if path == "":
-                return HTMLResponse(_NOT_RUNNING, status_code=503, headers={"X-Frame-Options": "SAMEORIGIN"})
+                how = "restart VacMITM in Home Assistant" if os.environ.get("VACMITM_HOME_ASSISTANT") == "1" else "open Docker Desktop on the server's computer and restart vacmitm-map"
+                return HTMLResponse(_NOT_RUNNING.replace("HOW_TO_RESTART", how), status_code=503, headers={"X-Frame-Options": "SAMEORIGIN"})
             return JSONResponse({"ok": False, "error": "Map & cleaning isn't running right now."}, status_code=503)
         send = {key: answer[key] for key in _PASS_ON if key in answer}
         # Only the dashboard may show this page inside itself.

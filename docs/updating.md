@@ -8,7 +8,7 @@ Use this page when moving an existing install to a newer stable release.
 
    For Docker Compose installs, this usually means `config.toml`, `secrets/`, and `data/`.
 
-   For the Home Assistant add-on, take a Home Assistant backup or copy the add-on config and any certificate files you mounted through `/all_addon_configs/...`.
+   For the Home Assistant app, take a Home Assistant backup.
 
 2. Check the release notes or changelog for the version you are installing.
 
@@ -68,22 +68,11 @@ git pull
 docker compose up -d --build
 ```
 
-## Home Assistant Add-on
+## Home Assistant App
 
-Update the add-on from the Home Assistant Add-on Store, then restart the add-on.
+When there's a new version, Home Assistant offers it under **Settings**, then **Apps**, then **VacMITM**. Your settings, vacuums and certificate stay.
 
-The add-on does not automatically rewrite Home Assistant's Roborock integration entry. If you changed the stack hostname or ports during the update, repeat the endpoint edit in [Home Assistant](home_assistant.md).
-
-### Switching From Beta To Stable
-
-The Beta add-on is currently unused. For `1.3.0`, use **Roborock Local Server**.
-Back up Beta before switching, then stop it and disable **Start on boot** before
-starting stable on the same ports.
-
-The two add-ons have separate settings and data; installing stable does not copy
-Beta's configuration, cloud import, or recovered keys. If stable was already
-configured, update and start it. Otherwise, follow the [Home Assistant setup](home_assistant.md).
-You may need to pair the vacuum again and reconfigure clients for stable.
+The app doesn't change Home Assistant's own Roborock integration. If you changed the server name or the ports, repeat the endpoint edit in [Home Assistant](home_assistant.md).
 
 ## After Updating
 

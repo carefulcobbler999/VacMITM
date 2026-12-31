@@ -558,7 +558,7 @@ dialog>.acts{justify-content:flex-end;padding-top:18px}dialog .rows+.acts{border
         <li><div class="grow"><b>This server's internet</b><small><span id="onlineText"></span> It contacts Roborock only when you copy a vacuum's details, look for updates or download one, or when an app asks for voice packs or app screens. It doesn't send your maps.</small></div><div class="side"><span class="small">Leave on</span></div></li>
       </ul></div></div>
     <div class="sect"><div class="what"><h2>If something's wrong</h2><p>Try a restart first. It keeps all your settings.</p></div><div class="body tools">
-      <details id="restart"><summary>How to restart it</summary><ol><li>On the computer the server runs on, open Docker Desktop.</li><li>Find <b>roborock-local-server</b> and press its restart button.</li><li>Wait a minute. This page updates by itself.</li></ol></details>
+      <details id="restart"><summary>How to restart it</summary><ol><li data-ha="no">On the computer the server runs on, open Docker Desktop.</li><li data-ha="no">Find <b>roborock-local-server</b> and press its restart button.</li><li data-ha="yes" hidden>In Home Assistant, open <b>Settings</b>, then <b>Apps</b>, then <b>VacMITM</b>.</li><li data-ha="yes" hidden>Choose <b>Restart</b>.</li><li>Wait a minute. This page updates by itself.</li></ol></details>
       <details id="details"><summary>Technical details</summary><div class="stack">
         <ul id="services" class="rows"></ul>
         <dl id="technical"></dl>
@@ -591,7 +591,7 @@ dialog>.acts{justify-content:flex-end;padding-top:18px}dialog .rows+.acts{border
           <p>Normally, a vacuum sends its maps to Roborock. VacMITM is your own server that takes Roborock's place. MITM is short for "man in the middle".</p>
           <div class="line-up"><ul class="path" aria-label="What talks to what">
             <li class="join"><div class="spot"><span data-icon="vacuum"></span></div><div><b>Your vacuum</b></div></li>
-            <li class="join"><div class="spot"><span data-icon="server"></span></div><div><b>VacMITM, on your own computer</b></div></li>
+            <li class="join"><div class="spot"><span data-icon="server"></span></div><div><b data-ha="no">VacMITM, on your own computer</b><b data-ha="yes" hidden>VacMITM, in Home Assistant</b></div></li>
             <li><div class="spot"><span data-icon="phone"></span></div><div><b>Your phone or browser</b></div></li>
           </ul></div>
           <p>New here? Go in order, and leave the vacuum switched off until chapter 3. Already done some of it? Open any step directly.</p>
@@ -602,8 +602,10 @@ dialog>.acts{justify-content:flex-end;padding-top:18px}dialog .rows+.acts{border
         <article data-topic="server">
           <h2>Your server</h2>
           <p id="serverState" class="banner good" role="status"></p>
-          <p>The server is a program on a computer in your home. Your vacuum and your app both talk to it.</p>
-          <ul><li><b>Leave that computer on and awake.</b> When it's off, the app can't reach the vacuum. On Windows, open Settings, System, Power, and set sleep to Never while it's plugged in.</li><li>Don't move or delete the VacMITM folder on it. The server runs from there.</li><li>You can close this page. The server keeps running without it.</li><li>After a restart it starts again by itself. On Windows, someone has to sign in first.</li></ul>
+          <p data-ha="yes" hidden>The server runs in Home Assistant. Your vacuum and your app both talk to it. When this guide says "the server's computer", it means the device that Home Assistant runs on.</p>
+          <ul data-ha="yes" hidden><li><b>Leave Home Assistant on.</b> When it's off, the app can't reach the vacuum.</li><li>You can close this page. The server keeps running without it.</li><li>To let it start by itself after a restart, open <b>Settings</b>, <b>Apps</b>, <b>VacMITM</b> in Home Assistant and check that <b>Start on boot</b> is on. Turn on <b>Watchdog</b> there too, so it starts again after a problem.</li><li>Its name, token and passwords are on the <b>Configuration</b> tab there. Restart it after you change something.</li></ul>
+          <p data-ha="no">The server is a program on a computer in your home. Your vacuum and your app both talk to it.</p>
+          <ul data-ha="no"><li><b>Leave that computer on and awake.</b> When it's off, the app can't reach the vacuum. On Windows, open Settings, System, Power, and set sleep to Never while it's plugged in.</li><li>Don't move or delete the VacMITM folder on it. The server runs from there.</li><li>You can close this page. The server keeps running without it.</li><li>After a restart it starts again by itself. On Windows, someone has to sign in first.</li></ul>
           <div id="nameAndCertificate" class="stack"></div>
           <p>Is something wrong? Look at <a href="#my-server">Server and connection</a>.</p>
         </article>
@@ -638,6 +640,7 @@ dialog>.acts{justify-content:flex-end;padding-top:18px}dialog .rows+.acts{border
           <p>The vacuum and your phone look for the server by name. This entry points the name at the server's computer.</p>
           <p id="dnsState" class="banner" role="status"></p>
           <ol data-guide="dns"></ol>
+          <p id="adguard" class="tip" hidden>Home Assistant can be that extra device, so you don't have to buy one. In Home Assistant, open <b>Settings</b>, <b>Apps</b>, <b>Install app</b>, and look for <b>AdGuard Home</b>. Then use its DNS rewrites, and give your router the address of the device Home Assistant runs on.</p>
           <div id="cameraEntry" class="stack"></div>
           <details data-key="elsewhere"><summary>I keep names in another device, such as a Pi-hole</summary><p>The server can't check that one. To check it yourself, connect a phone to your home Wi-Fi, turn off mobile data and any VPN, and open <b class="address" data-address></b>. If the sign-in page appears, it works.</p></details>
         </article>
@@ -1675,6 +1678,8 @@ function setupList({chapters, next, steps}) {
 // What to do about a certificate that's about to run out, or did. It depends on where the certificate comes from.
 function renewSteps() {
   const from = info.certificate_from, service = NAME_SERVICE[from], done = "Wait until it says your server is running.";
+  if (onHomeAssistant()) return service ? ["In Home Assistant, open Settings, then Apps, then VacMITM. Its Log tab says what went wrong.", `If your ${service} token no longer works, make a new one and type it in on the Configuration tab.${info.certificate_kind === "zerossl" ? " If ZeroSSL gives you no more free certificates, choose another maker there that your vacuum accepts." : ""}`, "Choose Restart on the Info tab."]
+    : ["Renew the certificate where you made it, and put the new files in Home Assistant's ssl folder.", "The server starts using them within 12 hours. To make it faster, restart VacMITM in Home Assistant."];
   return service ? ["On the computer the server runs on, open the server's folder and double-click Install VacMITM. It keeps your settings.", `If your ${service} token no longer works, make a new one and type it in there.${info.certificate_kind === "zerossl" ? " If ZeroSSL gives you no more free certificates, choose another maker there that your vacuum accepts." : ""}`, done]
     : from === "files" ? ["Get new certificate files where you got the last ones.", "On the computer the server runs on, open the server's folder and double-click Install VacMITM. Choose the new files there.", done]
     : from === "tailscale" ? ["On the computer the server runs on, check that Tailscale is signed in.", "Open the server's folder and double-click Install VacMITM. It keeps your settings.", done]
@@ -1701,7 +1706,7 @@ function drawHome(health, vacuums, pairing) {
   else { const words = activity(vacuums); drawOverall(["Idle", "Fully charged"].includes(words) && !troubled(vacuums[0]) ? "Ready to clean" : words || (vacuums.length && vacuums.every((vacuum) => vacuum.connected) ? "Everything is working" : "The server is running")); }
   draw("alerts", [broken.length > 0, expiring, left, info.certificate_from, upset.map((vacuum) => [vacuumName(vacuum), trouble(vacuum)])], () => [
     ...upset.map((vacuum) => alertCard(vacuums.length > 1 ? `${vacuumName(vacuum)}: ${trouble(vacuum)}` : trouble(vacuum), problemOf(vacuum).steps)),
-    broken.length ? alertCard("Restart the server", ["On the computer the server runs on, open Docker Desktop.", "Find roborock-local-server and press its restart button.", "Wait a minute. This page updates by itself."]) : null,
+    broken.length ? alertCard("Restart the server", [...(onHomeAssistant() ? ["In Home Assistant, open Settings, then Apps, then VacMITM.", "Choose Restart."] : ["On the computer the server runs on, open Docker Desktop.", "Find roborock-local-server and press its restart button."]), "Wait a minute. This page updates by itself."]) : null,
     expiring ? alertCard(left < 0 ? "Renew the certificate" : `The certificate runs out in ${plural(left, "day")}`, renewSteps()) : null,
   ]);
   drawVacuums();
@@ -1712,7 +1717,7 @@ function drawHome(health, vacuums, pairing) {
   const late = left < 21, service = NAME_SERVICE[info.certificate_from], own = info.certificate_from === "files" && left >= 0; // renewal starts when 30 days are left
   const renewal = left === null || left < 0 || !info.certificate_renews ? null
     : late ? onTailscale() ? el("p", {}, "It should have renewed itself by now. Check that the server's computer is on, and signed in to Windows and Tailscale.")
-      : el("p", {}, service ? `It should have renewed itself by now. Check that the server's computer is online. If it is, your ${service} token may no longer work: make a new one, double-click Install VacMITM on that computer and type it in.` : "It should have renewed itself by now.")
+      : el("p", {}, service ? `It should have renewed itself by now. Check that the server's computer is online. If it is, your ${service} token may no longer work: make a new one${onHomeAssistant() ? " and type it in on VacMITM's Configuration tab in Home Assistant" : ", double-click Install VacMITM on that computer and type it in"}.` : "It should have renewed itself by now.")
     : el("p", {}, `The short time is normal. It renews itself about a month before that date, as long as ${onTailscale() ? "the server's computer is on and someone is signed in to Windows" : "the server is running"}.`);
   $("certificateSection").hidden = left === null;
   draw("certificate", [left, info.certificate_renews, info.certificate_from, onTailscale(), progress.guide.expiry], () => left === null ? null : [
@@ -1832,7 +1837,8 @@ const MOVED = {"router/rule": "pair/block", "router/test": "pair/block", pair: "
 const stepKey = (topic, at) => topic.id === "app" ? at : at.split("/")[1];
 // Where the server gets its name and proves it's the owner's, for the ways that need the owner's token there.
 const NAME_SERVICE = {duckdns: "DuckDNS", dynv6: "dynv6", cloudflare: "Cloudflare"};
-const onTailscale = () => serverName().endsWith(".ts.net");
+const onTailscale = () => serverName().endsWith(".ts.net") && !onHomeAssistant(); // in Home Assistant, a name from Tailscale is like any other of someone's own
+const onHomeAssistant = () => Boolean(info.home_assistant);
 const allPlaces = (topic) => [...(topic.id === "pair" ? [] : [topic.id]), ...Object.keys(topic.steps || {}).map((step) => topic.id === "app" ? step : `${topic.id}/${step}`)];
 const placesOf = (topic) => allPlaces(topic).filter((at) => at === "server/expiry" ? onTailscale() : at === "video" ? Boolean(info.camera_name) : at !== "vacmitm" || info.map); // the others don't have that step, some installs have no map, and live video is a choice
 // How someone chose to control the vacuum: vacmitm, localrock, official, homeassistant, or "" for no choice yet.
@@ -1950,8 +1956,13 @@ function drawHeads() {
 }
 // Chapter 1's part about the name and the certificate. With Tailscale that's a step of its own, so this stays empty.
 function drawName() {
-  const from = info.certificate_from, name = el("b", {class: "address"}, breakable(serverName())), again = "Double-click Install VacMITM on the server's computer and type it in there.";
-  draw("nameAndCertificate", [from, serverName()], () => !["duckdns", "dynv6", "cloudflare", "files"].includes(from) ? null : [
+  const from = info.certificate_from, name = el("b", {class: "address"}, breakable(serverName())), again = onHomeAssistant() ? "Type it in on VacMITM's Configuration tab in Home Assistant, then restart it." : "Double-click Install VacMITM on the server's computer and type it in there.";
+  draw("nameAndCertificate", [from, serverName(), onHomeAssistant()], () => onHomeAssistant() && !NAME_SERVICE[from] ? [
+    el("h3", {}, "Its name and certificate"),
+    el("p", {}, "Your server is ", name, "."),
+    el("ul", {}, el("li", {}, el("b", {}, "You renew this certificate."), " Do it before the date on ", el("a", {href: "#my-server"}, "Server and connection"), ". After that date, phones and vacuums can't connect."),
+      el("li", {}, "Put the new files in Home Assistant's ", el("b", {}, "ssl"), " folder, with the same names. The server starts using them within 12 hours.")),
+  ] : !["duckdns", "dynv6", "cloudflare", "files"].includes(from) ? null : [
     el("h3", {}, "Its name and certificate"),
     el("p", {}, "Your server is ", name, from === "cloudflare" || from === "files" ? "." : `. ${NAME_SERVICE[from]} gives it that name.`),
     from === "files" ? el("ul", {}, el("li", {}, el("b", {}, "You renew this certificate."), " Do it before the date on ", el("a", {href: "#my-server"}, "Server and connection"), ". After that date, phones and vacuums can't connect."),
@@ -2005,7 +2016,7 @@ function drawModel() {
   draw("modelNotes", [place, name, kind, info.certificate_from, second], () => {
     const first = place === "pair/start", notes = [], link = reports("See what people reported");
     if (first && !name) return null;
-    if (first && !model) return el("p", {class: "tip"}, "Most Roborock vacuums since the S4 work. Some that were sold in China connect, but then refuse every command. If pairing keeps failing, yours may need a certificate from Actalis. Setup can add that. ", link);
+    if (first && !model) return el("p", {class: "tip"}, "Most Roborock vacuums since the S4 work. Some that were sold in China connect, but then refuse every command. If pairing keeps failing, yours may need a certificate from Actalis. ", onHomeAssistant() ? "You can choose that on VacMITM's Configuration tab in Home Assistant. " : "Setup can add that. ", link);
     if (!model) return null;
     if (first && model.stop) return el("p", {class: "banner bad"}, el("span", {}, el("b", {}, `The ${short} can't be used with this yet. `), model.stop, " ", link));
     if (first) {
@@ -2013,7 +2024,9 @@ function drawModel() {
       const others = ["tailscale", "zerossl", "actalis"].filter((item) => item !== has && model[item] === "yes");
       if (kind && (refused || (!model[has] && others.length === 1 && others[0] === "actalis"))) {
         const from = info.certificate_from, better = others.find((item) => item !== "actalis" || from !== "dynv6"), maker = {tailscale: "Let's Encrypt", zerossl: "ZeroSSL", actalis: "Actalis"}[better];
-        const change = model.zerossl === "ecdsa" ? "Only one from ZeroSSL with an ECDSA key worked, and you have to make that yourself. Before you pair the vacuum, move the file config.toml out of the VacMITM folder on the server's computer, double-click Install VacMITM and choose My own certificate."
+        const change = onHomeAssistant() ? (model.zerossl === "ecdsa" ? "Only one from ZeroSSL with an ECDSA key worked, and you have to make that yourself. Before you pair the vacuum, choose My own certificate on VacMITM's Configuration tab in Home Assistant."
+            : !better ? "" : `One from ${maker} worked. Before you pair the vacuum, ${NAME_SERVICE[from] ? `choose ${maker} on VacMITM's Configuration tab in Home Assistant and restart it. The name stays the same.` : "get one from there and put it in Home Assistant's ssl folder."}`)
+          : model.zerossl === "ecdsa" ? "Only one from ZeroSSL with an ECDSA key worked, and you have to make that yourself. Before you pair the vacuum, move the file config.toml out of the VacMITM folder on the server's computer, double-click Install VacMITM and choose My own certificate."
           : !better ? "" : `One from ${maker} worked. Before you pair the vacuum, ${NAME_SERVICE[from] ? `double-click Install VacMITM on the server's computer again and choose ${maker}. The name stays the same.` : from === "files" ? "get one from there. Then double-click Install VacMITM on the server's computer again and choose the new files." : "move the file config.toml out of the VacMITM folder on the server's computer, double-click Install VacMITM and start over with DuckDNS."}`;
         notes.push(el("p", {class: "banner warn"}, el("span", {}, el("b", {}, "Your server probably has the wrong certificate for it. "), `${refused ? `The ${short} refused this kind when someone tried it.` : `Nobody has reported this kind for the ${short}.`} ${change} `, link)));
       }
@@ -2054,6 +2067,8 @@ function drawGuide() {
   draw("cameraEntry", [info.camera_name], () => !info.camera_name ? null : [el("h3", {}, "One more, for live video"), el("p", {}, "The vacuum's camera looks for a shorter name. Add an entry for it too, the same way and with the same address:"), codeLine(info.camera_name)]);
   $("dnsState").className = `banner ${wrong ? "bad" : router.dns ? "good" : ""}`;
   $("dnsState").textContent = wrong ? wrongName() : (router.dns ? PROOF[router.dns] || PROOF.told : "Not seen yet. The server keeps checking by itself.");
+  for (const part of document.querySelectorAll("[data-ha]")) part.hidden = (part.dataset.ha === "yes") !== onHomeAssistant();
+  $("adguard").hidden = !onHomeAssistant() || !router.brand || brand.names === "yes";
   for (const part of document.querySelectorAll("[data-tailscale]")) part.hidden = (part.dataset.tailscale === "yes") !== onTailscale();
   drawName(); drawJobs(); drawTopics(); drawHeads(); drawWalk(); drawOfficial();
 

@@ -104,14 +104,7 @@ If changing `turn.port`, set `ROBOROCK_SERVER_TURN_PORT` to the same value.
 For disabled/external mode, use `compose.yaml` alone. When switching away from
 provided mode, recreate the container without the overlay to release its ports.
 
-In Home Assistant, select `turn_mode = provided`, then enable UDP 3478 and every
-UDP port 49160–49179 in the add-on's Network settings. Mappings default to
-unpublished to avoid conflicts when TURN is disabled or external. Supervisor
-cannot change mappings automatically based on the mode. Disable them when
-switching away from provided mode. Home Assistant provided mode requires port
-3478 because the add-on declares that container listener. Custom listener ports
-are supported in external mode and standalone Docker, where you control mappings.
-The add-on generates and persists a password when provided mode has none.
+VacMITM's Home Assistant app doesn't include live video.
 
 `turn_mode` defaults to `disabled`. In `config.toml`, the earlier
 `[turn] enabled = true` form is still read as external mode when `mode` is not

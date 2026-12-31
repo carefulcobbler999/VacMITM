@@ -9,7 +9,7 @@ $include = @(
     'pyproject.toml', 'requirements.txt', 'uv.lock', 'src', 'tests', 'map_page'
     'start_onboarding.py', 'start_onboarding_gui.py', 'onboarding_shared.py', 'ui.html', 'roborock_onboard.sh', 'mitm_redirect.py', 'patcher'
     'README.md', 'LICENSE', 'CONTRIBUTING.md', 'docs', 'mkdocs.yml', '.gitignore', '.gitattributes'
-    'repository.yaml', 'roborock_local_server_addon', 'roborock_local_server_beta_addon'
+    'repository.yaml', 'home_assistant_addon'
 )
 $missing = $include | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
 if ($missing) { throw "Nothing was packed, because these are missing: $($missing -join ', ')" }

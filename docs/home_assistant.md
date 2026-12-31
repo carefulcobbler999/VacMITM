@@ -2,96 +2,30 @@
 
 This page covers two separate Home Assistant tasks:
 
-- installing the local stack as a Home Assistant add-on
+- installing VacMITM as a Home Assistant app
 - connecting or repointing Home Assistant's Roborock integration to a local stack that is already running
 
-## Install As A Home Assistant Add-on
+## Install VacMITM As A Home Assistant App
 
-This is an installation method, not a post-install integration step. The add-on uses the same container image as the Docker deployment:
+Home Assistant used to call apps "add-ons". This one has the server, the dashboard with the map and the setup guide in it, like the Windows installer.
 
-- `ghcr.io/python-roborock/local_roborock_server`
+> [!WARNING]
+> This is a beta. It was tested with a pretend vacuum on an ordinary computer, not with a real vacuum, a Raspberry Pi or a Home Assistant Green.
 
-Before configuring the add-on, check [Tested Vacuums](tested_vacuums.md).
+1. In Home Assistant, open **Settings**, then **Apps**, then **Install app**.
+2. Open the menu at the top right, choose **Repositories**, then **Add**, and paste `https://github.com/carefulcobbler999/VacMITM`.
+3. Find **VacMITM** in the list and choose **Install**. Home Assistant builds it on your device, so this takes a few minutes, or longer on a small one.
+4. Open its **Documentation** tab and follow the steps there. You can also [read them here](https://github.com/carefulcobbler999/VacMITM/blob/main/home_assistant_addon/DOCS.md).
 
-Different vacuums do not all trust the same certificate chains. Use that page to decide whether this install should use:
+Before you start, look your vacuum up in [Tested Vacuums](tested_vacuums.md). Vacuums differ in whose certificate they accept. The app picks one by your vacuum's model, and you can change it.
 
-- `tls_mode = cloudflare_acme` with `acme_server = zerossl`
-- `tls_mode = cloudflare_acme` with `acme_server = letsencrypt`
-- `tls_mode = cloudflare_acme` with `acme_server = actalis`
-- `tls_mode = provided` with your own `cert_file` and `key_file`
+The app always runs its own MQTT broker and ends TLS itself, on ports `555` and `8881`. It doesn't include live video from the vacuum's camera, and it doesn't change Home Assistant's own Roborock integration. For that, see the next part.
 
-For most users, prefer `acme_server = zerossl`. Use `actalis` mainly for older vacuums or when the tested-vacuum guidance for your model specifically points to it.
-
-### Install Steps
-
-1. Open the Home Assistant Add-on Store.
-2. Add this repository under **Repositories**:
-
-   - `https://github.com/Python-roborock/local_roborock_server`
-
-3. Install **Roborock Local Server**.
-4. Fill the add-on options:
-
-   - `stack_fqdn`
-   - `https_port`
-   - `mqtt_tls_port`
-   - `region`
-   - `admin_password`
-   - `protocol_login_email`
-   - `protocol_login_pin`
-   - TLS settings:
-     - `tls_mode = provided` with explicit `cert_file` and `key_file`
-     - or `tls_mode = cloudflare_acme` with `tls_base_domain`, `tls_email`, and `cloudflare_token`
-     - optional ACME CA selection with `acme_server` (`zerossl` is the preferred default for most users)
-     - if `acme_server = actalis`, also set `acme_eab_kid` and `acme_eab_hmac_key`.
-
-5. Start the add-on.
-
-Then open the admin dashboard at your configured stack hostname, for example:
-
-- `https://api-roborock.example.com:555/admin`
-
-Do not use the Home Assistant UI hostname unless it is the same hostname covered by the TLS certificate you configured for `stack_fqdn`.
-
-After the dashboard opens, complete the same post-start steps as the Docker install:
-
-1. Use the admin dashboard cloud import to fetch your Roborock account data.
-2. Confirm the expected vacuum appears in the inventory.
-3. Run [Onboarding](onboarding.md) from a second machine to pair the vacuum to the local stack.
-
-If you need the MITM protocol sync secret for the Roborock app flow, sign in to the admin page and open **Setup guide**, then **Official Roborock app**, then **On an iPhone**, and choose **Copy the sync secret**. The dashboard shows the active `admin.session_secret`, so you do not need to inspect `/data/config.toml` manually.
-
-### Beta add-on
-
-**Roborock Local Server Beta** is currently unused and remains on `1.3.0-rc2`.
-Install **Roborock Local Server** for the stable `1.3.0` release.
-
-Beta and stable keep separate data. See [switching from Beta to stable](updating.md#switching-from-beta-to-stable)
-if you tested an RC using the Beta add-on.
-
-### Add-on Behavior
-
-- The add-on always runs the embedded MQTT broker and keeps the topic bridge enabled.
-- The add-on terminates TLS itself and publishes two ports: HTTPS on `https_port` and MQTT/TLS on `mqtt_tls_port`.
-- Installing the add-on does **not** automatically configure or rewrite Home Assistant's Roborock integration entry.
-
-### Certificate Locations (When Using `tls_mode = provided`)
-
-If you use `tls_mode = provided` with existing certificates managed in Home Assistant, the add-on container has access to mounted certificate directories:
-
-- **Official Home Assistant Let's Encrypt Add-on**: Certificates are stored in `/ssl`. Point `cert_file` and `key_file` to the `/ssl` directory:
-  - `cert_file = /ssl/fullchain.pem`
-  - `key_file = /ssl/privkey.pem`
-- **Third-Party Certificate Add-ons (e.g., Nginx Proxy Manager)**: Certificate files are available through `/all_addon_configs/...`:
-  - `cert_file = /all_addon_configs/a0d7b954_nginxproxymanager/letsencrypt/live/npm-3/fullchain.pem`
-  - `key_file = /all_addon_configs/a0d7b954_nginxproxymanager/letsencrypt/live/npm-3/privkey.pem`
-
-> [!NOTE]
-> Nginx Proxy Manager is mainly useful here as a certificate source or admin/API HTTPS convenience; it does not remove the need for a reachable MQTT/TLS port. See [Reverse Proxy](reverse_proxy.md). Always verify whether your vacuum model trusts Let's Encrypt certificates or requires ZeroSSL/Actalis in [Tested Vacuums](tested_vacuums.md).
+This isn't the add-on from [Roborock Local Server](https://github.com/Python-roborock/local_roborock_server), which has the server without VacMITM's dashboard and map. Install only one of them, because they use the same ports.
 
 ## Connect Home Assistant to The Local Stack
 
-This applies whether your local stack is running via Docker Compose or via the Home Assistant add-on.
+This applies whether your local stack is running on Windows, via Docker Compose or as a Home Assistant app.
 
 The Home Assistant Roborock integration includes a native configuration flow with custom server support (`Region: Manual`), eliminating the need to manually edit `.storage/core.config_entries`.
 

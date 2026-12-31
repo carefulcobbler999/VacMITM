@@ -3,7 +3,7 @@
 Start here for a first-time setup. The project supports two installation methods:
 
 - Docker Compose on your own Linux host or VM
-- the Home Assistant add-on from this repository
+- the Home Assistant app (add-on) from this repository
 
 After the stack is running, continue with [Onboarding](onboarding.md) to pair a vacuum.
 
@@ -143,9 +143,9 @@ If your model already has certificate notes on the tested-vacuums page, follow t
 
    For reverse proxy setups, keep `network.https_port` and `network.mqtt_tls_port` set to the backend listener ports and use `network.advertised_https_port` / `network.advertised_mqtt_tls_port` for the public ports.
 
-## Method 2: Home Assistant Add-on
+## Method 2: Home Assistant App
 
-Use [Home Assistant](home_assistant.md) as the installation guide if you want to run the stack as a Home Assistant add-on instead of Docker Compose.
+Use [Home Assistant](home_assistant.md) as the installation guide if you want to run the stack as a Home Assistant app instead of Docker Compose.
 
 ## After The Stack Starts
 

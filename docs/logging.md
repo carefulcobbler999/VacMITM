@@ -18,17 +18,7 @@ container host. Changing console verbosity does not disable the JSONL files.
 
 ## Home Assistant
 
-Set these options in the add-on configuration, then restart it:
-
-```yaml
-log_max_size_mb: 10
-log_backup_count: 3
-```
-
-`log_max_size_mb` accepts an integer from 1 to 1024, measured in MiB
-(1,048,576 bytes). `log_backup_count` accepts an integer from 0 to 20.
-Setting the backup count to `0` keeps only the active file; it still rolls over
-when full. There is no unlimited-size setting.
+VacMITM's Home Assistant app uses the defaults above. It has no setting for them.
 
 ## Docker and standalone installs
 
@@ -40,7 +30,10 @@ max_size_mb = 10
 backup_count = 3
 ```
 
-The same ranges apply. Existing configurations that omit this section receive
+`max_size_mb` accepts an integer from 1 to 1024, measured in MiB
+(1,048,576 bytes). `backup_count` accepts an integer from 0 to 20.
+Setting the backup count to `0` keeps only the active file; it still rolls over
+when full. There is no unlimited-size setting. Existing configurations that omit this section receive
 the defaults automatically.
 
 ## Existing large logs and changes to retention

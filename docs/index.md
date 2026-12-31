@@ -7,7 +7,7 @@ Use this page as the main docs hub for setup, onboarding, and follow-up guides.
 1. Read [Installation](installation.md) for the shared requirements and network setup.
 2. Choose an install method:
    - finish the Docker Compose steps in [Installation](installation.md)
-   - or use [Home Assistant](home_assistant.md) to install the stack as a Home Assistant add-on
+   - or use [Home Assistant](home_assistant.md) to install the stack as a Home Assistant app
 3. Use [Cloudflare setup](cloudflare_setup.md) if you want Cloudflare DNS-01 auto-renew for certificates, or [DuckDNS setup](duckdns_setup.md) if you don't own a domain. [dynv6 setup](dynv6_setup.md) is the free way that also allows live video.
 4. Run [Onboarding](onboarding.md) from a second machine after the server is running.
 5. Use [Updating](updating.md) when moving an existing install to a newer stable release.

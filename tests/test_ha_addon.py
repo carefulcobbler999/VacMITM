@@ -5,24 +5,48 @@ import tomllib
 from pathlib import Path
 
 import pytest
-import yaml
 
 from roborock_local_server.config import load_config
 from roborock_local_server.ha_addon import write_config_from_home_assistant_options
+
+# What the add-on of Roborock Local Server hands over before someone changes anything.
+_DEFAULTS = {
+    "stack_fqdn": "api-roborock.example.com",
+    "https_port": 555,
+    "mqtt_tls_port": 8881,
+    "advertised_https_port": 0,
+    "advertised_mqtt_tls_port": 0,
+    "region": "us",
+    "log_max_size_mb": 10,
+    "log_backup_count": 3,
+    "tls_mode": "provided",
+    "tls_base_domain": "",
+    "tls_email": "",
+    "acme_server": "zerossl",
+    "acme_eab_kid": "",
+    "acme_eab_hmac_key": "",
+    "cloudflare_token": "",
+    "cert_file": "",
+    "key_file": "",
+    "admin_password": "",
+    "protocol_login_email": "",
+    "protocol_login_pin": "",
+    "turn_mode": "disabled",
+    "turn_host": "",
+    "turn_port": 3478,
+    "turn_username": "",
+    "turn_password": "",
+    "turn_realm": "",
+    "turn_ttl": 86400,
+}
 
 
 def _write_options(path: Path, payload: dict[str, object]) -> None:
     path.write_text(json.dumps(payload), encoding="utf-8")
 
 
-@pytest.mark.parametrize("addon", ["roborock_local_server_addon", "roborock_local_server_beta_addon"])
-def test_logging_options_round_trip_from_addon_schema(tmp_path, addon):
-    manifest = yaml.safe_load((Path(addon) / "config.yaml").read_text())
-    assert manifest["options"]["log_max_size_mb"] == 10
-    assert manifest["options"]["log_backup_count"] == 3
-    assert manifest["schema"]["log_max_size_mb"] == "int(1,1024)?"
-    assert manifest["schema"]["log_backup_count"] == "int(0,20)?"
-    options = {**manifest["options"], "stack_fqdn": "api-roborock.example.com",
+def test_logging_options_reach_the_config(tmp_path):
+    options = {"stack_fqdn": "api-roborock.example.com",
                "cert_file": "cert", "key_file": "key", "admin_password": "secret",
                "protocol_login_email": "user@example.com", "protocol_login_pin": "123456",
                "log_max_size_mb": 2, "log_backup_count": 0}
@@ -525,7 +549,7 @@ def test_write_config_from_home_assistant_options_renders_turn_settings(tmp_path
     _write_options(
         options_path,
         {
-            **yaml.safe_load(Path("roborock_local_server_addon/config.yaml").read_text())["options"],
+            **_DEFAULTS,
             "stack_fqdn": "api-roborock.example.com",
             "tls_mode": "provided",
             "cert_file": "/ssl/fullchain.pem",
@@ -584,7 +608,7 @@ def test_provided_turn_generates_stable_credentials_and_uses_stack_host(tmp_path
 
 
 def test_provided_turn_rejects_unpublished_custom_listener_port(tmp_path):
-    options = yaml.safe_load(Path("roborock_local_server_addon/config.yaml").read_text())["options"]
+    options = dict(_DEFAULTS)
     options.update(stack_fqdn="api-vac.cc", tls_mode="provided", cert_file="cert", key_file="key",
                    admin_password="secret", protocol_login_email="user@example.com", protocol_login_pin="123456",
                    turn_mode="provided", turn_port=3479)
@@ -596,7 +620,7 @@ def test_provided_turn_rejects_unpublished_custom_listener_port(tmp_path):
 
 def test_empty_generated_turn_password_is_replaced_atomically(tmp_path, monkeypatch):
     from roborock_local_server import ha_addon
-    options = yaml.safe_load(Path("roborock_local_server_addon/config.yaml").read_text())["options"]
+    options = dict(_DEFAULTS)
     options.update(stack_fqdn="api-vac.cc", tls_mode="provided", cert_file="cert", key_file="key",
                    admin_password="secret", protocol_login_email="user@example.com", protocol_login_pin="123456",
                    turn_mode="provided")

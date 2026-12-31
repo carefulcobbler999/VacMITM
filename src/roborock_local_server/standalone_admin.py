@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -180,6 +181,8 @@ def register_standalone_admin_routes(
             "login_email": supervisor.config.admin.protocol_login_email,
             "pairing_kit": pairing_kit_available(),
             "map": supervisor.map_page is not None and supervisor.map_page.available,
+            # Set by the Home Assistant app (home_assistant_addon). The page then says where things are there, not on a Windows PC.
+            "home_assistant": os.environ.get("VACMITM_HOME_ASSISTANT") == "1",
             # The names behind the model codes, for the preview people see before they add a vacuum.
             "models": {code.rsplit(".", 1)[-1]: name for code, name in PRODUCT_NAMES.items() if ".vacuum." in code and name},
             # The name a vacuum's camera looks for, which needs its own entry in the router. Empty without live video.
