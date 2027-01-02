@@ -4,7 +4,7 @@
 
 # ---- The rest of VacMITM, at the commit this was tested with ----
 FROM python:3.11-slim AS source
-ARG VACMITM_COMMIT=f81672a504be221c0f23ffe294dee882dcc74232
+ARG VACMITM_COMMIT=29784e5569ca94333923e60d319ac531748f9d4a
 ARG VACMITM_SOURCE=https://github.com/carefulcobbler999/VacMITM/archive/${VACMITM_COMMIT}.tar.gz
 ADD ${VACMITM_SOURCE} /tmp/vacmitm.tar.gz
 RUN mkdir /source \

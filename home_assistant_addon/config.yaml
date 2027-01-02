@@ -1,6 +1,6 @@
 # The Home Assistant app (add-on). start.py reads these settings, translations/en.yaml has their names and help texts.
 name: VacMITM
-version: "0.1.0"
+version: "0.2.0"
 slug: vacmitm
 description: Your vacuum, minus the cloud. Beta, not tried with a real vacuum yet.
 url: "https://github.com/carefulcobbler999/VacMITM"
