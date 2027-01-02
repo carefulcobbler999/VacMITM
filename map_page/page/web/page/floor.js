@@ -26,7 +26,7 @@ export class Floor {
   }
   // A newer map of the same home, or another floor. The turn, zoom and 3D stay as they are.
   use(home) { this.home = home; this.over = null; this.draw(); }
-  gone() { this.watch.disconnect(); this.gliding = null; this.stopped = true; }
+  gone() { this.watch.disconnect(); this.gliding = null; this.stopped = true; this.fast?.gone(); this.fast = null; }
   size() {
     const {width, height} = this.canvas.getBoundingClientRect(), sharp = Math.min(3, devicePixelRatio || 1);
     if (!width) return; this.w = width; this.h = height; this.sharp = sharp;
@@ -125,40 +125,53 @@ export class Floor {
   draw() { if (this.asked || this.stopped) return; this.asked = true; requestAnimationFrame(() => { this.asked = false; this.paint(); }); }
   paint() {
     if (!this.w) { this.size(); if (!this.w) return; }
-    const {ctx, show, sharp} = this, C = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark" ? DARK : LIGHT, m = this.matrix(), u = 1 / this.k; this.C = C;
-    const map = (dy = 0) => ctx.setTransform(m[0] * sharp, m[1] * sharp, m[2] * sharp, m[3] * sharp, m[4] * sharp, (m[5] + dy) * sharp);
+    const C = this.C = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark" ? DARK : LIGHT, {ctx, show, sharp} = this, order = show.order || show.picks, picked = new Map(order.map((id, i) => [id, i + 1]));
+    this.faint = (r) => show.faint ? show.faint.has(r.id) : show.order ? false : show.picks.length ? !picked.has(r.id) : Boolean(show.dim) && !show.dim.has(r.id); // dim: the rooms of the clean that runs. The others step back
+    if (this.fast?.paint(C, picked)) return;
+    const m = this.matrix(), u = 1 / this.k, map = (dy = 0) => ctx.setTransform(m[0] * sharp, m[1] * sharp, m[2] * sharp, m[3] * sharp, m[4] * sharp, (m[5] + dy) * sharp);
     ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.clearRect(0, 0, this.w, this.h); ctx.lineJoin = ctx.lineCap = "round";
-    const deep = (1 - this.tilt) / .38, high = deep * 11 * this.k * .5;
+    const high = this.height();
     if (high > .5) { // 3D: the floor gets a thickness, and low walls stand on it
       for (let d = Math.ceil(high * .55); d > 0; d--) { map(d); ctx.fillStyle = C.side; ctx.fill(this.home.all, "evenodd"); }
     }
-    map(); ctx.fillStyle = C.floor; ctx.fill(this.home.all, "evenodd");
-    const order = show.order || show.picks, picked = new Map(order.map((id, i) => [id, i + 1])), faint = this.faint = (r) => show.faint ? show.faint.has(r.id) : show.order ? false : show.picks.length ? !picked.has(r.id) : Boolean(show.dim) && !show.dim.has(r.id); // dim: the rooms of the clean that runs. The others step back
-    for (const r of this.home.rooms) {
-      ctx.globalAlpha = faint(r) ? .3 : 1; ctx.fillStyle = TINT[r.color]; ctx.fill(r.path, "evenodd"); this.grain(r, C, u);
-      if (this.over === r && !faint(r)) { ctx.fillStyle = "rgba(255,255,255,.13)"; ctx.fill(r.path, "evenodd"); } ctx.globalAlpha = 1;
-      ctx.strokeStyle = "rgba(0,0,0,.16)"; ctx.lineWidth = u; ctx.stroke(r.path);
-    }
-    const chosen = show.chosen != null && this.home.room[show.chosen]; if (chosen) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.4 * u; ctx.stroke(chosen.path); }
-    const line = Math.max(.75, 1.1 * u), way = (clean, drive) => { // where it was: a light band as wide as the vacuum, and a white line. Dotted: only driving
+    map(); this.rooms(C, u, this.over);
+    const line = Math.max(.75, 1.1 * u), way = (clean, drive) => { // where it was: a light band as wide as the vacuum, and a white line. Dotted: only driving. The same in fast.js
       ctx.save(); ctx.clip(this.home.all, "evenodd"); ctx.strokeStyle = C.been; ctx.lineWidth = 6.4; ctx.stroke(clean); ctx.strokeStyle = C.way; ctx.lineWidth = line; ctx.stroke(clean);
       if (drive) { ctx.setLineDash([.01, line * 2.8]); ctx.strokeStyle = C.drive; ctx.lineWidth = line; ctx.stroke(drive); ctx.setLineDash([]); } ctx.restore();
     };
     if (show.record) { const p = new Path2D(); show.record.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); way(p); }
     if (show.trail) way(show.trail.clean, show.trail.drive);
     if (this.light) this.wave(ctx);
-    const sharp_ = this.home.sharp; // every square the laser hit. Without those (some vacuums don't send them) the outline of the home stands in
-    if (sharp_) { ctx.fillStyle = C.dark; ctx.fill(this.home.dark); ctx.fillStyle = C.solid; ctx.fill(this.home.solid); } else { ctx.strokeStyle = C.solid; ctx.lineWidth = 1.6 * u; ctx.stroke(this.home.all); }
-    for (const r of show.rugs || []) { // rugs it found by itself. Orange: so small that it's more likely the foot of a stand
-      const [x, y, X, Y] = r.at; ctx.beginPath(); ctx.roundRect(x, y, X - x, Y - y, .8); ctx.fillStyle = r.base ? "rgba(240,164,60,.5)" : C.rug; ctx.fill(); if (!r.base) this.weave([[x, y], [X, y], [X, Y], [x, Y]], u); ctx.beginPath(); ctx.roundRect(x, y, X - x, Y - y, .8); ctx.strokeStyle = r.base ? "#a45f00" : C.rugLine; ctx.lineWidth = 1.1 * u; ctx.stroke();
-    }
-    for (const f of show.furniture || []) this.piece(f, C, u);
+    const sharp_ = this.home.sharp; this.lying(C, u);
     // In 3D the walls are the same squares drawn again a little higher each time. A step is just under one square, so no gaps show.
     if (high > .5 && sharp_) { map(); this.things(C, u); const step = Math.max(1, this.k * .6); for (let d = step; d < high; d += step) { map(-d); ctx.fillStyle = C.wallSide; ctx.fill(this.home.solid); } map(-high); ctx.fillStyle = C.solid; ctx.fill(this.home.solid); }
     else if (high > .5) for (let d = 1; d <= high; d += 1) { map(-d); ctx.strokeStyle = d > high - 1 ? C.solid : C.wallSide; ctx.globalAlpha = d > high - 1 ? 1 : .55; ctx.lineWidth = 1.6 * u; ctx.stroke(this.home.all); ctx.globalAlpha = 1; }
     map(); if (high <= .5 || !sharp_) this.things(C, u);
     if (show.reveal) { ctx.globalCompositeOperation = "destination-in"; ctx.strokeStyle = "#000"; ctx.lineWidth = 58; ctx.stroke(show.reveal); ctx.globalCompositeOperation = "source-over"; }
     ctx.setTransform(sharp, 0, 0, sharp, 0, 0); this.marks(C, picked);
+  }
+  /* How high the walls stand, in pixels on the screen. 0 when the map lies flat */
+  height() { return Math.max(0, (1 - this.tilt) / .38 * 5.5 * this.k); }
+  /* Draws onto something else than the map's own canvas, for fast.js */
+  onto(ctx, draw) { const was = this.ctx; this.ctx = ctx; try { draw(); } finally { this.ctx = was; } }
+  /* The colored floors. over: the room under the pointer */
+  rooms(C, u, over = null) {
+    const {ctx, show, faint} = this; ctx.fillStyle = C.floor; ctx.fill(this.home.all, "evenodd");
+    for (const r of this.home.rooms) {
+      ctx.globalAlpha = faint(r) ? .3 : 1; ctx.fillStyle = TINT[r.color]; ctx.fill(r.path, "evenodd"); this.grain(r, C, u);
+      if (over === r && !faint(r)) { ctx.fillStyle = "rgba(255,255,255,.13)"; ctx.fill(r.path, "evenodd"); } ctx.globalAlpha = 1;
+      ctx.strokeStyle = "rgba(0,0,0,.16)"; ctx.lineWidth = u; ctx.stroke(r.path);
+    }
+    const chosen = show.chosen != null && this.home.room[show.chosen]; if (chosen) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.4 * u; ctx.stroke(chosen.path); }
+  }
+  /* What stands on the floor: every square the laser hit, rugs, furniture */
+  lying(C, u) {
+    const {ctx, show} = this; // Without those squares (some vacuums don't send them) the outline of the home stands in
+    if (this.home.sharp) { ctx.fillStyle = C.dark; ctx.fill(this.home.dark); ctx.fillStyle = C.solid; ctx.fill(this.home.solid); } else { ctx.strokeStyle = C.solid; ctx.lineWidth = 1.6 * u; ctx.stroke(this.home.all); }
+    for (const r of show.rugs || []) { // rugs it found by itself. Orange: so small that it's more likely the foot of a stand
+      const [x, y, X, Y] = r.at; ctx.beginPath(); ctx.roundRect(x, y, X - x, Y - y, .8); ctx.fillStyle = r.base ? "rgba(240,164,60,.5)" : C.rug; ctx.fill(); if (!r.base) this.weave([[x, y], [X, y], [X, Y], [x, Y]], u); ctx.beginPath(); ctx.roundRect(x, y, X - x, Y - y, .8); ctx.strokeStyle = r.base ? "#a45f00" : C.rugLine; ctx.lineWidth = 1.1 * u; ctx.stroke();
+    }
+    for (const f of show.furniture || []) this.piece(f, C, u);
   }
   grain(r, C, u) { // floorboards, tiles or carpet. A floor nobody chose a type for is drawn as boards
     const {ctx} = this; if (!r.grain) {
@@ -202,16 +215,16 @@ export class Floor {
     if (show.cut) { const {a, b} = show.cut; for (const [color, wide] of [["#fff", 4.4], [C.nogo, 2.6]]) { ctx.strokeStyle = color; ctx.lineWidth = wide * u; ctx.setLineDash([8 * u, 7 * u]); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); } ctx.setLineDash([]); }
   }
   /* What it saw, with names once there's room for them, and how long a foot or a meter is. While a zone is set also how far each edge is from things, and how long its sides are. */
-  sizes(C, text, dot, sign) {
+  sizes(C, text, dot, sign, stamp, measure) {
     const {ctx, show} = this, t = show.held, near = this.k > (show.zoning ? 3 : 5);
     const pill = (words, x, y, color = C.onPill, fill = C.pill) => { ctx.font = `600 12.5px ${FACE}`; const w = ctx.measureText(words).width + 16; x = Math.max(w / 2 + 4, Math.min(this.w - w / 2 - 4, x)); ctx.beginPath(); ctx.roundRect(x - w / 2, y - 11, w, 22, 8); ctx.fillStyle = fill; ctx.fill(); text(words, x, y + .5, 12.5, color, 600); };
     for (const o of show.dots || []) { // a round sign for each thing: what it is, or its number while zones are set. Pale: seen before the last clean
-      const p = this.out(o.p), n = o.n && show.zoning, r = n ? 9 : near ? 10.5 : 8.5; if (n) { dot(p, r, o.old ? "#fff" : C.thing, o.old ? C.thing : "#fff", 1.5); text(String(o.n), p[0], p[1] + .5, 11.5, o.old ? C.thing : "#fff", 700); } else { ctx.save(); ctx.globalAlpha = o.old ? .55 : 1; dot(p, r, C.chip, "rgba(255,255,255,.5)", 1); sign(thingIcon(o.type), p[0], p[1], r * 1.5, "#fff"); ctx.restore(); }
-      if (!near || !o.label || t && (t.kind === "wall" || !within(t.p, o.p))) continue; ctx.font = `600 13px ${FACE}`; const long = ctx.measureText(o.label).width, full = show.dots.some((d) => { const q = this.out(d.p); return d !== o && q[0] > p[0] && q[0] < p[0] + 27 + long && Math.abs(q[1] - p[1]) < 18; }), x = p[0] + (18 + long / 2) * (full ? -1 : 1); // on the other side when another thing is in the way
-      ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 4; ctx.strokeText(o.label, x, p[1] + .5); text(o.label, x, p[1] + .5, 13, "#3b2605", 600);
+      const p = this.out(o.p), n = o.n && show.zoning, r = n ? 9 : near ? 10.5 : 8.5; const key = `d${n ? o.n : o.type}|${n}|${Boolean(o.old)}|${r}`; stamp(key, key, 0, ...p, 2 * r + 6, 2 * r + 6, (g) => { if (n) { dot(p, r, o.old ? "#fff" : C.thing, o.old ? C.thing : "#fff", 1.5); text(String(o.n), p[0], p[1] + .5, 11.5, o.old ? C.thing : "#fff", 700); } else { g.save(); g.globalAlpha = o.old ? .55 : 1; dot(p, r, C.chip, "rgba(255,255,255,.5)", 1); sign(thingIcon(o.type), p[0], p[1], r * 1.5, "#fff"); g.restore(); } });
+      if (!near || !o.label || t && (t.kind === "wall" || !within(t.p, o.p))) continue; const long = measure(o.label, 600, 13), full = show.dots.some((d) => { const q = this.out(d.p); return d !== o && q[0] > p[0] && q[0] < p[0] + 27 + long && Math.abs(q[1] - p[1]) < 18; }), x = p[0] + (18 + long / 2) * (full ? -1 : 1); // on the other side when another thing is in the way
+      stamp("l" + o.label, "", 0, x, p[1], long + 16, 30, (g) => { g.font = `600 13px ${FACE}`; g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 4; g.strokeText(o.label, x, p[1] + .5); text(o.label, x, p[1] + .5, 13, "#3b2605", 600); });
     }
     for (const m of show.marks || []) { // what it marked by itself. The one whose card is open is larger, with a ring
-      const p = this.out(m.p), on = m === show.mark; if (on) dot(p, 19, "rgba(10,132,255,.5)"); dot(p, on ? 14 : 11, C[m.kind], "#fff", 2); sign(SIGN[m.kind], p[0], p[1], on ? 19 : 15, "#fff");
+      const p = this.out(m.p), on = m === show.mark; stamp(`m${m.kind}${on}`, "", 0, ...p, 46, 46, () => { if (on) dot(p, 19, "rgba(10,132,255,.5)"); dot(p, on ? 14 : 11, C[m.kind], "#fff", 2); sign(SIGN[m.kind], p[0], p[1], on ? 19 : 15, "#fff"); });
     }
     if (show.feet === undefined) return;
     if (show.zoning || this.w > 640) { // how long a foot or a meter is here
@@ -264,27 +277,30 @@ export class Floor {
     const {ctx, copy} = this, p = this.out(at), r = GLASS, x = Math.max(r + 6, Math.min(this.w - r - 6, p[0])), y = p[1] - 96 < r + 6 ? p[1] + 96 : p[1] - 96, round = () => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); }; if (!copy) return;
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 16; round(); ctx.fillStyle = C.bg; ctx.fill(); ctx.restore(); ctx.save(); round(); ctx.clip(); ctx.drawImage(copy, x - r, y - r, 2 * r, 2 * r); ctx.restore(); round(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.stroke();
   }
-  marks(C, picked) { // everything that keeps its size on the screen: names, numbers, handles, the dock and the vacuum
-    const {ctx, show} = this, dot = (p, r, fill, line, wide = 1.5) => { ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (line) { ctx.strokeStyle = line; ctx.lineWidth = wide; ctx.stroke(); } };
+  marks(C, picked, fast = null) { // everything that keeps its size on the screen: names, numbers, handles, the dock and the vacuum
+    let {ctx} = this; const {show} = this, dot = (p, r, fill, line, wide = 1.5) => { ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (line) { ctx.strokeStyle = line; ctx.lineWidth = wide; ctx.stroke(); } };
     const text = (t, x, y, size, color, weight = 500) => { ctx.font = `${weight} ${size}px ${FACE}`; ctx.fillStyle = color; ctx.fillText(t, x, y); return ctx.measureText(t).width; };
     const sign = (name, x, y, size, color) => { ctx.save(); ctx.translate(x - size / 2, y - size / 2); ctx.scale(size / 24, size / 24); ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = 2; for (const d of drawing(name)) { if (d.fill) ctx.fill(d.p); ctx.stroke(d.p); } ctx.restore(); };
+    // What stays the same from one picture to the next. fast.js keeps it as a small picture, otherwise it's simply drawn. Around (x, y), w wide and h high. size: of its text
+    const stamp = (id, key, size, x, y, w, h, draw) => { if (!fast) return draw(ctx); fast.stamp(ctx, id, key + C.bg, size, x, y, w, h, (g) => { const was = ctx; ctx = g; try { draw(g); } finally { ctx = was; } }); };
+    const measure = (t, weight, size) => { if (fast) return fast.wide(ctx, t, weight, size, FACE); ctx.font = `${weight} ${size}px ${FACE}`; return ctx.measureText(t).width; };
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     const dockAt = this.home.dock && this.out(this.home.dock), taken = dockAt ? [[dockAt[0], dockAt[1], 12, 14]] : [];
     for (const w of show.walls) if (w.kind !== "wall" && w.kind !== "carpet") { const e = edges(w.p.map((q) => this.out(q))); taken.push([(e[0] + e[2]) / 2, (e[1] + e[3]) / 2, (e[2] - e[0]) / 2, (e[3] - e[1]) / 2]); }
     const things = [...[...(show.dots || []), ...(show.marks || [])].map((o) => [...this.out(o.p), 9, 9]), ...(show.furniture || []).map((f) => { const e = edges(f.p.map((q) => this.out(q))); return [(e[0] + e[2]) / 2, (e[1] + e[3]) / 2, (e[2] - e[0]) / 2, (e[3] - e[1]) / 2]; })]; // names step aside for these too, if there's room
     if (show.names) for (const r of [...this.home.rooms].sort((a, b) => (b.id === show.now) - (a.id === show.now) || (picked.get(b.id) ? 1 : 0) - (picked.get(a.id) ? 1 : 0) || b.m2 - a.m2)) {
       const n = picked.get(r.id), note = show.notes[r.id], size = Math.min(16, Math.max(12.5, 10.4 + this.k * .85)), out = this.faint(r), room = Math.sqrt(r.m2) * 20 * this.k; let [x, y] = this.out(r.at); if (this.tilt < .99) y -= 2; if (room < 26 && !n && show.now !== r.id) continue;
-      ctx.font = `650 ${size}px ${FACE}`; let name = r.name, wide = ctx.measureText(name).width; const box = [r.box[0], r.box[1], r.box[2] + 1, r.box[3] + 1], span = Math.abs(Math.sin(this.angle)) > .5 ? box[3] - box[1] : box[2] - box[0], space = span * this.k + 6;
-      if (wide > space && /^Room \d+$/.test(name)) { name = name.slice(5); wide = ctx.measureText(name).width; }
+      let name = r.name, wide = measure(name, 650, size); const box = [r.box[0], r.box[1], r.box[2] + 1, r.box[3] + 1], span = Math.abs(Math.sin(this.angle)) > .5 ? box[3] - box[1] : box[2] - box[0], space = span * this.k + 6;
+      if (wide > space && /^Room \d+$/.test(name)) { name = name.slice(5); wide = measure(name, 650, size); }
       const two = note && room > 34, icon = !n && room > 60 && wide + 24 < space * .94, w = wide + (icon ? 22 : 0), half = (n ? w / 2 + 19 : Math.max(w / 2, two ? note.length * size * .24 : 0)) + 2, tall = n ? 15 : two ? 17 : 10;
       const spots = [[0, 0], [0, -10], [0, 10], [13, 0], [-13, 0], [0, -18], [0, 18], [13, -10], [13, 10], [-13, 10], [0, -26], [0, 26], [-20, 0], [20, 0], [0, -36], [0, 36]], clear = (list) => spots.find(([a, b]) => !list.some((q) => Math.abs(q[0] - x - a) < q[2] + half && Math.abs(q[1] - y - b) < q[3] + tall)), free = clear([...taken, ...things]) || clear(taken); if (!free && !n && show.now !== r.id && wide > space * .6) continue; if (free) { x += free[0]; y += free[1]; } taken.push([x, y, half, tall]);
       const [lift, big, seen] = this.ride(r.at); if (seen <= .02) continue; ctx.save(); ctx.globalAlpha = seen; ctx.translate(x, y - lift); ctx.scale(big, big); ctx.translate(-x, -y);
       if (n) { // chosen: a white label with a check, or with its place in the row
-        const W = wide + 38, many = show.order || picked.size > 1; ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 8; ctx.beginPath(); ctx.roundRect(x - W / 2, y - 14, W, 28, 14); ctx.fillStyle = "#fff"; ctx.fill(); ctx.restore(); const cx = x - W / 2 + 14.5; dot([cx, y], 9.5, C.blue);
-        if (many) text(String(n), cx, y + .5, 11.5, "#fff", 700); else { ctx.beginPath(); ctx.moveTo(cx - 4, y + .3); ctx.lineTo(cx - 1, y + 3.4); ctx.lineTo(cx + 4.4, y - 3.2); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); } text(name, x + 10, y + .5, size, "#101113", 650); ctx.restore(); continue;
+        const W = wide + 38, many = Boolean(show.order || picked.size > 1); stamp("r" + r.id, `${name}|${many && n}`, size, x, y, W + 24, 52, () => { ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 8; ctx.beginPath(); ctx.roundRect(x - W / 2, y - 14, W, 28, 14); ctx.fillStyle = "#fff"; ctx.fill(); ctx.restore(); const cx = x - W / 2 + 14.5; dot([cx, y], 9.5, C.blue);
+        if (many) text(String(n), cx, y + .5, 11.5, "#fff", 700); else { ctx.beginPath(); ctx.moveTo(cx - 4, y + .3); ctx.lineTo(cx - 1, y + 3.4); ctx.lineTo(cx + 4.4, y - 3.2); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); } text(name, x + 10, y + .5, size, "#101113", 650); }); ctx.restore(); continue;
       }
       const ink = out ? C.faintInk : INK[r.color], glow = out ? null : TINT[r.color], put = (t, X, Y, s, weight) => { ctx.font = `${weight} ${s}px ${FACE}`; if (glow) { ctx.strokeStyle = glow; ctx.lineWidth = 3.6; ctx.strokeText(t, X, Y); } text(t, X, Y, s, ink, weight); }, Y = two ? y - 8 : y;
-      if (icon) { const cx = x - w / 2 + 8.5; if (glow) dot([cx, Y], 10, glow); dot([cx, Y], 8.5, ink); sign(roomIcon(r.tag), cx, Y, 13, out ? C.floor : "#fff"); } put(name, x + (icon ? 11 : 0), Y + .5, size, 650); if (two) put(note, x, y + 9, size - 1.5, 550); ctx.restore();
+      stamp("r" + r.id, [name, icon && r.tag, two && note, out, r.color].join("|"), size, x, y, 2 * half + 20, 2 * tall + 28, () => { if (icon) { const cx = x - w / 2 + 8.5; if (glow) dot([cx, Y], 10, glow); dot([cx, Y], 8.5, ink); sign(roomIcon(r.tag), cx, Y, 13, out ? C.floor : "#fff"); } put(name, x + (icon ? 11 : 0), Y + .5, size, 650); if (two) put(note, x, y + 9, size - 1.5, 550); }); ctx.restore();
     }
     show.zones.forEach((z, i) => { const c = this.out([(z.a[0] + z.b[0]) / 2, (z.a[1] + z.b[1]) / 2]); dot(c, 11, C.blue, "#fff", 1.6); text(String(i + 1), c[0], c[1] + .5, 12.5, "#fff", 700); if (!show.robotMode || show.robotMode === "home") dot(this.out(z.b), 7, "#fff", C.blue, 2.4); });
     const t = calm.matches ? .4 : performance.now() / 1000; if (dockAt) { dock(ctx, ...dockAt, show.robotMode === "home" && !show.away, show.charging ? t : null); if (show.badge && show.robotMode === "home") badge(ctx, show.badge, dockAt[0], dockAt[1] - 12, 14, t); }
@@ -296,7 +312,7 @@ export class Floor {
     }
     if (show.glass) this.under(C); // what the finger hides, before handles and lengths cover it
     if (show.held) this.handles(C, dot);
-    this.sizes(C, text, dot, sign);
+    this.sizes(C, text, dot, sign, stamp, measure);
     if (show.cut) for (const end of [show.cut.a, show.cut.b]) dot(this.out(end), 11, C.nogo, "#fff", 2.6);
     if (show.spot || this.pin) { // Pin n Go: the pin, and the way to it from the vacuum
       const r = show.robot && show.robotMode !== "home" ? show.robot : null, from = r ? [...this.out(r.p), Math.max(8, 3.5 * this.k)] : dockAt ? [...dockAt, 12] : null; this.pin ??= new Pin(() => this.draw());

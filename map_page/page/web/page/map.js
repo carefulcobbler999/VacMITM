@@ -7,6 +7,7 @@ import { $, $$, esc, ic, sw, TAB, ACT, tab, heard, drawn, toast, keep, bare, ask
 import { live, on, call, run, name, choose, reconnect } from './live.js';
 import { thingsOf, furnitureOf, wayOf, covered, boxOf } from './home.js';
 import { Floor } from './floor.js';
+import { quicken } from './fast.js';
 import { FEET } from './zones.js';
 import { now, dockSays, percent, leftText, fullText, problem } from './state.js';
 import { moreRows, moreNames, moreAsks, askMore } from './more.js';
@@ -287,14 +288,15 @@ function drawSheet() {
 
 /* ---- The way it drove. New points come every few seconds; it drives along them in between, so the map moves like the vacuum does. ---- */
 const trail = {
-  way: [], i: 0, clean: new Path2D(), drive: new Path2D(), at: null, cover: {}, speed: 0, then: 0,
-  add(to) { for (; this.i < to; this.i++) { const a = this.way[this.i], b = this.way[this.i + 1], t = b.wash ? this.drive : this.clean; t.moveTo(...a.p); t.lineTo(...b.p); } this.part = 0; },
+  way: [], i: 0, clean: new Path2D(), drive: new Path2D(), bits: [], at: null,   // bits: the same pieces as in clean and drive, as numbers, for fast.js
+  cover: {}, speed: 0, then: 0,
+  add(to) { for (; this.i < to; this.i++) { const a = this.way[this.i], b = this.way[this.i + 1], t = b.wash ? this.drive : this.clean; t.moveTo(...a.p); t.lineTo(...b.p); this.bits.push(...a.p, ...b.p, +b.wash); } this.part = 0; },
   take(map, h) {
     const way = wayOf(map, h), n = way.length, driving = ['mapping', 'driven', 'going', 'looking'].includes(v.key), old = this.way, same = old.length > 1 && n >= old.length && this.home === h.w + 'x' + h.h + (map.pixelOffsetLeft + ',' + map.pixelOffsetTop) && [0, old.length >> 1, old.length - 1].every(i => way[i].p[0] === old[i].p[0] && way[i].p[1] === old[i].p[1]);
     this.home = h.w + 'x' + h.h + (map.pixelOffsetLeft + ',' + map.pixelOffsetTop); if (driving) way.forEach(p => { p.wash = true; }); this.way = way;   // not cleaning: a thin line only
     // A vacuum that can skip rooms also tells which are done. Until its first answer nothing counts as done, the old way may still be on the map.
     if (!live.course?.rooms || v.key === 'returning') this.cover = v.key === 'returning' || (v.job && (live.course || !can().skip)) ? covered(way, h) : {};
-    if (!same) { this.i = 0; this.clean = new Path2D(); this.drive = new Path2D(); if (n) this.add(n - 1); }
+    if (!same) { this.i = 0; this.clean = new Path2D(); this.drive = new Path2D(); this.bits = []; if (n) this.add(n - 1); }
     // It drives the new piece in the time until the next map comes, so it's never further behind than that.
     const left = n - 1 - this.i, t = performance.now(), gap = Math.min(8, Math.max(1, (t - (this.took || 0)) / 1000)) * .85; this.took = t; this.speed = left > 0 ? left / gap : 0; this.then = t; this.place(map, h);
   },
@@ -315,7 +317,7 @@ const measure = () => { const was = [high, low].join(); high = $('#upper').offse
 new ResizeObserver(measure).observe($('#lower')); new ResizeObserver(measure).observe($('#upper'));
 function frame(t) {
   requestAnimationFrame(frame); if (!floor || document.hidden || tab !== 'map' || document.body.hasAttribute('data-away')) return; const out = floor.show.robotMode !== 'home', moved = settle(), each = out ? 33 : floor.show.badge ? 50 : floor.show.charging ? 110 : 0;   // how often the signs on the map move
-  if (trail.speed && out) { if (calm.matches) { trail.add(trail.way.length - 1); trail.speed = 0; trail.place(live.map, home()); } else trail.step(t); look(); } else if (moved || each && !calm.matches && t - (frame.last || 0) > each) { frame.last = t; floor.draw(); }
+  if (trail.speed && out) { if (calm.matches) { trail.add(trail.way.length - 1); trail.speed = 0; trail.place(live.map, home()); } else trail.step(t); if (floor.fast && trail.at && floor.show.robot) { floor.show.robot = trail.at; floor.draw(); } else look(); } else if (moved || each && !calm.matches && t - (frame.last || 0) > each) { frame.last = t; floor.draw(); }
 }
 requestAnimationFrame(frame);
 
@@ -327,7 +329,7 @@ function drawMap() {
   main.dataset.now = html; floor?.gone(); floor = null; main.innerHTML = `<div class="map">${html}</div>`; if (!h) return true;
   measure(); floor = window.__floor = new Floor($('#floor'), h, { tap, draw: dragged, drawn: () => { drawing = null; if (floor) floor.show.glass = null; E.toolDrawn?.(); all(); }, pinched: () => { floor.show.glass = null; E.toolPinched?.(); all(); }, grab, glass: up => $('#pills')?.classList.toggle('off', up) }); floor.goal = padTo; floor.watch.observe($('.page')); pad = null; settle(); floor.show.low = size ? 20 : low + 16;
   if (three) { floor.flat = false; floor.tilt = .62; } const turn = keep.get('turn.' + live.duid); if (turn != null) { floor.turn = turn; floor.angle = turn * Math.PI / 2; } else if (!size || $('.page').clientHeight < 480) { look(); floor.size(); floor.best(); }
-  look(); document.fonts.ready.then(() => floor?.draw()); return true;
+  look(); document.fonts.ready.then(() => floor?.draw()); quicken(floor); return true;
 }
 /* The square buttons on the map: how to look at it on the left, what to do with it on the right. */
 function drawTools() {

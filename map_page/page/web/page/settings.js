@@ -4,7 +4,7 @@ import { FEATURE_DEFS } from '../../shared/features.ts';
 import { cameraModelSupport, cameraShowsEntry } from '../../shared/camera.ts';
 import { isMatterSupported, isPetSearchSupported } from '../../shared/matter.ts';
 import { isVoiceAssistantSupported, voiceLanguageName } from '../../shared/voice.ts';
-import { $, esc, ic, TAB, tab, part, GROUPS, sw, toast, ask, bare, clock } from './kit.js';
+import { $, esc, ic, opts, TAB, tab, part, GROUPS, sw, toast, ask, bare, clock } from './kit.js';
 import { live, on, call, post, run, name, named } from './live.js';
 import { can } from './how.js';
 import { askPhotos, eye, onPhotos, setEye } from './photos.js';
@@ -15,6 +15,7 @@ import { SAYS, volumeSlide } from './picks.js';
 import { offline, repaint, need, told, waiting, answerOf, shown, save, flush, paint, choice, toggle, pick, away, askingLine, option, setOption, rowsOf, via, LATER } from './dock.js';
 import { floorsIn } from './edit.js';
 import { placeRug, rugPicture } from './pictures.js';
+import { way } from './fast.js';
 
 const say = (action, args) => { const duid = live.duid; return () => call(action, args, duid); }, S = () => live.snap;
 const group = (key, title, body, p = '') => body ? `<section data-key="${key}">${title ? `<h3>${title}</h3>` : ''}<div class="ds-card">${body}</div>${p ? `<p>${p}</p>` : ''}</section>` : '';
@@ -132,6 +133,10 @@ on('alert', a => {
   toast(`${a.title}: ${a.body}`, a.alert);
 });
 
+/* ---- How the map is drawn. Kept in this browser, so every screen has its own choice, see fast.js ---- */
+const DRAW = { auto: ['Automatic', () => way.tv ? 'This is an LG TV, so it uses the fast way.' : 'The fast way on an LG TV, the original on every other screen.'], original: ['Original', () => 'The way it has always been.'], fast: ['Fast', () => 'The graphics chip of this screen turns the map. Try it where the map moves in jerks.'] };
+const mapHere = () => !way.offered ? '' : group('draw', '', `<div class="set tall" data-key="mapway"><span><b>How the map is drawn</b><small aria-live="polite">${way.why ? `The fast way didn't work on this screen, so you see the original. ${esc(way.why)}` : DRAW[way.want][1]()}</small></span><div class="ds-line">${opts('mapway', Object.entries(DRAW).map(([k, [name]]) => [k, name]), way.want, 'How the map is drawn', false)}</div></div>`, 'Both look the same. This counts for this screen only, your other phones and computers keep their own choice.');
+
 /* ---- What LocalRock Web's own screens do. They open in more.html, each only when this vacuum has it. ---- */
 const theirs = to => `more.html#/vac/${encodeURIComponent(S().duid)}/${to}`;
 /** Which of these screens this vacuum has. The list of settings on the page around this one leaves out the others. */
@@ -157,7 +162,7 @@ const led = () => answered('led') ? toggle('led', 'Button Lights', shown('led', 
 const camera = () => typeof RTCPeerConnection !== 'undefined' && (bare.on || cameraShowsEntry(cameraModelSupport(S().model))) ? window.parent.vacShell?.video?.() === false && !bare.on ? '<div class="set" data-key="camera"><span><b>Camera</b><small>Live video needs a server with a very short name. You choose that when you install the server.</small></span></div>' : leads('camera', 'Camera', `See what ${esc(named())} sees. This is still a trial.`, theirs('camera'), true) : '';
 /* Each screen: its cards, in the order of the vacuum's own app */
 const BODY = {
-  alerts,
+  alerts, screen: mapHere,
   carpet: carpetPage,
   floor: () => ['way', 'parts', 'arms', 'dirt', 'climb', 'rest'].map(k => group(k, '', options(k))).join(''),
   near: () => group('see', '', eyeRow('see') + eyeRow('photos')) + group('near', '', options('near')) + group('ai', 'AI Environment Recognition', options('ai')) + group('light', '', eyeRow('light')) + group('camera', '', camera()),
@@ -168,12 +173,13 @@ const BODY = {
   dnd: () => group('quiet', '', span('quiet') + heldRows())
 };
 function html() {
-  if (!S()) return live.duid ? askingLine() : ''; const own = part === 'alerts', off = !own && offline(), ask = !own && waiting(NEEDS), hush = ask && Date.now() - opened < 4000;
+  if (!S()) return live.duid ? askingLine() : ''; const own = part === 'alerts' || part === 'screen', off = !own && offline(), ask = !own && waiting(NEEDS), hush = ask && Date.now() - opened < 4000;
   /* The first time everything appears at once, not row by row, unless the vacuum takes long to answer. */
   const all = hush ? '' : BODY[part](); return `${bare.on && !own ? `<p class="sub">${LATER}</p>` : ''}${off ? away() : ask ? askingLine() : ''}${own ? all : `<fieldset data-key="all"${off || bare.on ? ' disabled' : ''}>${all || (hush || ask ? '' : `<p class="soft">${esc(name())} has nothing to set here.</p>`)}</fieldset>`}${part === 'more' ? '<p class="ds-credit">The way this page talks to your vacuum comes from LocalRock Web by Sidon Kodraliu (MIT license). Not affiliated with Roborock.</p>' : ''}`;
 }
 /* Other words to find a row by */
 const ALSO = {
+  mapway: 'slow jerky choppy smooth tv television graphics original fast rendering',
   'f-cleaning_pattern': 'lines route boards crossed', 'f-remove_mop': 'take the mops off to vacuum', 'f-under_furniture': 'clean under low furniture tower laser', 'f-right_brush_stretch': 'brush into corners', 'f-corner_mop_stretch': 'mop into corners', 'f-gap_deep_clean': 'narrow gaps', 'f-mop_again': 'mop dirty spots again',
   'f-climbing_arms_high_sill': 'climb high thresholds', 'f-uncleaned_area_reminder': 'tell me about missed spots', 'f-high_pile_carpet': 'rise on high-pile carpets', 'f-carpet_boost': 'suction', 'f-carpet_first': 'carpets first', carpet: 'carpet mode vacuum only avoid cross mop stay off', 'f-collision_mode': 'around furniture bump careful get close',
   'f-pet_supplies_deep_clean': 'bowls beds', see: 'recognize things camera cables', photos: 'photos of things in the way pictures', light: "light when it's dark lamp", careful: 'careful around pets', petPhotos: 'photos of pets pictures', pet: 'find my pet', dnd: 'quiet hours night', quiet: 'use quiet hours night', led: 'status light', lock: 'child lock buttons',
@@ -199,7 +205,7 @@ export const acts = {
   assistant: flip('assistant', () => S()?.voice.enabled, v => say('setVoiceSwitch', { on: v })),
   async pet(el) { if (await ask('Look for your pet?', `${name()} leaves its dock and drives through your home with its camera on. It has to be on the dock and not cleaning.`, 'Start')) run(say('findPet'), {}, { el, wait: 'Starting…', done: `${name()} is looking for your pet` }); },
   enabled() { const v = !shown('enabled', N('enabled')()); notify('enabled')(); if (v && support() === 'ok' && !onHere()) acts.push(); },   // one tap for both
- errors: notify('errors'), finished: notify('finished'), dock: notify('dock'),
+ mapway: pick(v => { way.want = v; repaint(); }), errors: notify('errors'), finished: notify('finished'), dock: notify('dock'),
   ...Object.fromEntries(Object.keys(EYES).map(k => [k, () => setEye(k, !eye(k))])),
   async push() {
     if (turning) return; turning = true; const off = onHere(), done = off ? turnOff() : turnOn(); repaint();   // asked before anything else happens: browsers want that right after the tap

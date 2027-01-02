@@ -11,7 +11,7 @@ export const ACT = {};     // actions every screen can use
 /* The screens. Four of the five menus of the page around this one lead here (dashboard.html); its Home and its list of settings are its own. setup opens by itself, see setup.js */
 export const NAMES = { map: 'Clean', schedule: 'Schedule', history: 'Past cleans', dock: 'Dock', settings: 'Settings', setup: 'First-time setup' };
 /* The parts of Settings, each a screen: #settings/carpet. In the order and with the names of the vacuum's own app, so nobody has to learn them twice */
-export const GROUPS = { alerts: 'Alerts', carpet: 'Carpet Cleaning Setting', floor: 'Floor Cleaning Setting', near: 'Reactive Obstacle Avoidance', pet: 'Pet', maps: 'Manage Maps', voice: 'Voice Assistant', matter: 'Connect to the Matter Network', more: 'More Options', dnd: 'Do Not Disturb Mode' };
+export const GROUPS = { alerts: 'Alerts', screen: 'Map on this screen', carpet: 'Carpet Cleaning Setting', floor: 'Floor Cleaning Setting', near: 'Reactive Obstacle Avoidance', pet: 'Pet', maps: 'Manage Maps', voice: 'Voice Assistant', matter: 'Connect to the Matter Network', more: 'More Options', dnd: 'Do Not Disturb Mode' };
 const WAS = { clean: 'floor', sound: 'more', light: 'more', power: 'more' };   // how some of them were called before, for a kept address
 const TOOLS = { pin: 'pin', drive: 'drive', furn: 'furn', steps: 'steps', rug: 'rug' };     // #map/pin opens the map with that tool, see openAt in map.js
 export let tab = '';       // the screen that is open now

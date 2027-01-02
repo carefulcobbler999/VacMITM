@@ -30,6 +30,15 @@ same address, so they call each other directly: `window.vac` in here (go to a sc
 there (what the vacuum is doing, for Home, messages, and links to other pages). The frame stays loaded while another menu is open, so Home is always up to
 date and the map opens at once. Opened by itself, this page goes to the dashboard. `?alone` stops that, for tests.
 
+## Two ways to draw the map
+
+`page/floor.js` paints the whole map again for every picture. That's fine on a phone or computer, but too slow for the processor of a TV. `page/fast.js` has a second way:
+floor.js paints the map once onto a few sheets, and the graphics chip (WebGL 2) turns, tilts and stacks them. Both ways look the same and use the same camera.
+
+Each screen chooses for itself under **Settings**, **Map on this screen**, kept in the browser as `map.draw`: `auto` (the fast way only on an LG TV), `original` or `fast`.
+Where the fast way doesn't start or stops working, the page goes back to the original by itself. What it can't draw, like a zone someone is dragging, floor.js draws as before, see `can()`.
+To turn it off for every screen, set `OFFERED` in `fast.js` to `false`. What people chose is kept.
+
 ## No-go zones and photos
 
 `page/edit.js` has the No-go zones tool, `page/zones.js` its measuring, `page/photos.js` the photos. The gray squares are what the vacuum's laser
