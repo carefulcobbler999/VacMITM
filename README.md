@@ -4,7 +4,7 @@
 
 <p align="center"><a href="pictures/vacmitm.webp"><img src="pictures/vacmitm.webp" width="100%" alt="VacMITM on a computer and on a phone while the vacuum cleans the living room: the map with its path, the rooms that are done and the buttons to pause it or send it home"></a></p>
 
-<p align="center"><b><a href="#install">Download and install</a></b> &nbsp;·&nbsp; <a href="#use-it-on-your-phone">On your phone</a> &nbsp;·&nbsp; <a href="#what-you-need">What you need</a> &nbsp;·&nbsp; <a href="#what-it-looks-like">More pictures</a></p>
+<p align="center"><b><a href="#install">Download and install</a></b> &nbsp;·&nbsp; <a href="#use-it-on-your-phone">On your phone</a> &nbsp;·&nbsp; <a href="#use-it-with-matter">Matter</a> &nbsp;·&nbsp; <a href="#what-you-need">What you need</a> &nbsp;·&nbsp; <a href="#what-it-looks-like">More pictures</a></p>
 
 VacMITM lets a Roborock vacuum run from a Windows PC or Home Assistant in your home. The vacuum talks to that instead of Roborock, so the maps of your home stay in your home. You control it from a dashboard on your computer or phone: clean rooms or areas, set no-go zones, plan cleans, look after the dock and change the vacuum's settings.
 
@@ -65,6 +65,25 @@ Good to know:
 - **Alerts** tell you when the vacuum is stuck, is finished or needs something. Turn them on in **Settings**, **Alerts**. On an iPhone they only work when you open VacMITM from the home screen.
 
 If you'd rather have a separate app, the LocalRock app and the official Roborock app can use the same server. See [mobile app options](docs/roborock_app.md).
+
+## Use it with Matter
+
+This is for older vacuums that don't have Matter, such as the S6. VacMITM doesn't speak Matter itself, but two free programs made by others can do it: [Homebridge](https://homebridge.io) and its plugin [homebridge-roborock-matter](https://github.com/mathiashornbek/homebridge-roborock-matter) by Mathias Hornbek. Your vacuum then gets its own Matter pairing code, and no Roborock account is needed.
+
+The plugin is made for Apple Home. Other apps that support Matter vacuums can use the same code, but may do less. In Google Home, choosing rooms may not work, and Alexa's support is patchy.
+
+You need a vacuum that's already paired with VacMITM, a device for Homebridge that stays on, IPv6 in your home network, and the hub your app asks for, such as a HomePod or Apple TV for Apple Home.
+
+1. [Install Homebridge](https://github.com/homebridge/homebridge/wiki), version 2.5 or newer. A Raspberry Pi or another Linux device is the safest choice. It also [runs on Windows](https://github.com/homebridge/homebridge/wiki/Install-Homebridge-on-Windows-10), but some iPhones can't connect to it there. Don't run it in Docker Desktop, because your app won't find it.
+2. In Homebridge, search the plugins for `homebridge-roborock-matter` and install it.
+3. Open the plugin's settings. For **Region**, choose **Custom server**. Type in the server address and the email that VacMITM's setup guide shows under **Choose your app**, **Home Assistant**.
+4. Type your 6-digit PIN as the **Verification Code** and press **Verify Code**. You don't need **Send Email**. If it says "status code 403", open **Settings**, **Phones and apps** in VacMITM, allow new phones and vacuums, and try again.
+5. Turn on Matter for the plugin's child bridge, save, and restart Homebridge.
+6. In the plugin's settings, find your vacuum's code under **Matter Pairing** and add it in your app. The app may warn that the accessory isn't certified. That's normal here.
+
+This was tested with a simulated S6 and a plain Matter controller: pairing, start, pause, stop, sending it home and choosing rooms worked. It hasn't been tried with a real vacuum, or in Apple Home, Google Home or Alexa.
+
+Does your vacuum have Matter built in? See [Matter](docs/matter.md).
 
 ## What you need
 

@@ -1,5 +1,7 @@
 # Matter
 
+This page is about robots that have Matter built in. For older ones that don't, such as the S6, see [Use it with Matter](https://github.com/carefulcobbler999/VacMITM#use-it-with-matter).
+
 Many Roborock robots can join a Matter controller (Apple Home, Google Home, Alexa, SmartThings, Home Assistant, or
 a router with Matter support). To do that the robot first needs a Matter key, which Roborock's cloud issues. A robot
 paired to this server asks this server for it, so two things are needed: a DNS name the robot can find, and a way to
